@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-toolkit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON configs
+        run: |
+          jq empty .agents/mcp/mcp_config.json
+      - name: Verify core agent files
+        run: |
+          test -f AGENTS.md
+          test -f CLAUDE.md
+          test -f GEMINI.md
+          test -d .agents/skills
+          test -d .agents/rules
+          test -d .agents/workflows

@@ -1,0 +1,33 @@
+validate_toolkit:
+  stage: validate
+  image: alpine:3.20
+  before_script:
+    - apk add --no-cache jq
+  script:
+    - jq empty .agents/mcp/mcp_config.json
+    - test -f AGENTS.md
+    - test -f CLAUDE.md
+    - test -f GEMINI.md
+    - test -d .agents/skills
+    - test -d .agents/rules
+    - test -d .agents/workflows
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+
+validate_mr:
+  stage: validate
+  image: alpine:3.20
+  script:
+    - |
+      if ! echo "$CI_MERGE_REQUEST_TITLE" | grep -Eq '^(feat|fix|refactor|test|docs|chore|perf|build|ci)(\([a-z0-9._-]+\))?!?: .+'; then
+        echo "ERROR: MR title must follow Conventional Commits (e.g., feat: add workflow)."
+        exit 1
+      fi
+    - |
+      if [ -z "${CI_MERGE_REQUEST_DESCRIPTION// /}" ]; then
+        echo "ERROR: MR description cannot be empty."
+        exit 1
+      fi
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'

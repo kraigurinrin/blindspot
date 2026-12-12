@@ -1,0 +1,34 @@
+{
+  "mcpServers": {
+    "caveman": {
+      "command": "node",
+      "args": [
+        "/workspaces/blindspot/.agents/_sources/Caveman/mcp/bin/caveman-mcp.mjs"
+      ]
+    },
+    "graphify": {
+      "command": "/workspaces/blindspot/.agents/.venv-graphify/bin/graphify-mcp",
+      "args": []
+    },
+    "codegraph": {
+      "command": "node",
+      "args": [
+        "/workspaces/blindspot/.agents/_sources/CodeGraph/dist/bin/codegraph.js",
+        "serve",
+        "--mcp"
+      ]
+    },
+    "context-mode": {
+      "command": "node",
+      "args": [
+        "/workspaces/blindspot/.agents/_sources/Context-Mode/release-out/cli.mjs"
+      ]
+    },
+    "claude-mem": {
+      "command": "/usr/local/share/nvm/versions/node/v24.22.2/bin/node",
+      "args": [
+        "/home/codespace/.claude/plugins/marketplaces/thedotmack/plugin/scripts/mcp-server.cjs"
+      ]
+    }
+  }
+}

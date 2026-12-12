@@ -1,0 +1,33 @@
+name: PR Validation
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+
+concurrency:
+  group: pr-validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate Conventional Commit PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if ! echo "$PR_TITLE" | grep -Eq '^(feat|fix|refactor|test|docs|chore|perf|build|ci)(\([a-z0-9._-]+\))?!?: .+'; then
+            echo "::error::PR title must follow Conventional Commits (e.g., feat: add workflow)."
+            exit 1
+          fi
+      - name: Check PR description
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if [ -z "${PR_BODY// /}" ]; then
+            echo "::error::PR description cannot be empty."
+            exit 1
+          fi

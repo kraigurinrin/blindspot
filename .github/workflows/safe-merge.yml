@@ -1,0 +1,18 @@
+name: Safe Merge
+
+on:
+  merge_group:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  merge-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify toolkit integrity before merge
+        run: |
+          jq empty .agents/mcp/mcp_config.json
+          test -f AGENTS.md

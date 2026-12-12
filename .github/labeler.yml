@@ -1,0 +1,9 @@
+docs:
+  - changed-files:
+      - any-glob-to-any-file: ['**/*.md', '.agents/docs/**']
+ci:
+  - changed-files:
+      - any-glob-to-any-file: ['.github/**']
+agents:
+  - changed-files:
+      - any-glob-to-any-file: ['.agents/skills/**', '.agents/rules/**', '.agents/workflows/**']
