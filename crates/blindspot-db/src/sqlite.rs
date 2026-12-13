@@ -86,9 +86,8 @@ pub fn configure_wal(conn: &Connection, opts: &SqliteOptions) -> Result<(), DbEr
     if opts.wal_mode {
         let mode: String = conn.pragma_query_value(None, "journal_mode", |row| row.get(0))?;
         if !mode.eq_ignore_ascii_case("wal") {
-            let _: String = conn.pragma_update_and_check(None, "journal_mode", "WAL", |row| {
-                row.get(0)
-            })?;
+            let _: String =
+                conn.pragma_update_and_check(None, "journal_mode", "WAL", |row| row.get(0))?;
         }
     }
     Ok(())

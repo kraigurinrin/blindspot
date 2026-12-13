@@ -79,7 +79,12 @@ mod tests {
             .await
             .expect("health response");
         assert_eq!(health_res.status(), StatusCode::OK);
-        let body = health_res.into_body().collect().await.expect("body").to_bytes();
+        let body = health_res
+            .into_body()
+            .collect()
+            .await
+            .expect("body")
+            .to_bytes();
         let json: serde_json::Value = serde_json::from_slice(&body).expect("json");
         assert_eq!(json["status"], "ok");
 
@@ -93,7 +98,12 @@ mod tests {
             .await
             .expect("ready response");
         assert_eq!(ready_res.status(), StatusCode::OK);
-        let ready_body = ready_res.into_body().collect().await.expect("body").to_bytes();
+        let ready_body = ready_res
+            .into_body()
+            .collect()
+            .await
+            .expect("body")
+            .to_bytes();
         let ready_json: serde_json::Value = serde_json::from_slice(&ready_body).expect("json");
         assert_eq!(ready_json["status"], "ready");
         assert_eq!(ready_json["database"], "ok");

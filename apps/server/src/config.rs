@@ -74,8 +74,7 @@ mod tests {
 
     #[test]
     fn parses_valid_host_port_and_db_path() {
-        let cfg =
-            ServerConfig::parse("127.0.0.1", "8080", "/tmp/test.db").expect("valid config");
+        let cfg = ServerConfig::parse("127.0.0.1", "8080", "/tmp/test.db").expect("valid config");
         assert_eq!(cfg.socket_addr().to_string(), "127.0.0.1:8080");
         assert_eq!(cfg.db_path, PathBuf::from("/tmp/test.db"));
     }

@@ -7,7 +7,9 @@ use r2d2_sqlite::SqliteConnectionManager;
 use rusqlite::Connection;
 
 use crate::migrator::{apply_migrations, Migration};
-use crate::sqlite::{configure_connection, configure_wal, ensure_parent_dir, DbError, SqliteOptions};
+use crate::sqlite::{
+    configure_connection, configure_wal, ensure_parent_dir, DbError, SqliteOptions,
+};
 
 /// Immutable backend migrations.
 pub const BACKEND_MIGRATIONS: &[Migration] = &[Migration {

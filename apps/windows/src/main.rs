@@ -83,9 +83,7 @@ fn apply_ethnic_filter(window: &BlindspotHomeWindow, region_filter: &str) {
 
 fn apply_selected_instrument(window: &BlindspotHomeWindow, lang: Language, id: &str) {
     let repo = SampleInstrumentRepository::new();
-    let item = repo
-        .find_by_id(id)
-        .or_else(|_| repo.find_by_id("dan-bau"));
+    let item = repo.find_by_id(id).or_else(|_| repo.find_by_id("dan-bau"));
     if let Ok(item) = item {
         window.set_selected_instrument_id(SharedString::from(item.id.as_str()));
         window.set_selected_instrument_name(SharedString::from(item.name.resolve(lang)));

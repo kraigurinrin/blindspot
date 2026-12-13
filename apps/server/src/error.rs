@@ -34,9 +34,7 @@ impl From<BlindspotError> for ApiError {
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
         let (status, code, message) = match self {
-            Self::Core(BlindspotError::NotFound(msg)) => {
-                (StatusCode::NOT_FOUND, "not_found", msg)
-            }
+            Self::Core(BlindspotError::NotFound(msg)) => (StatusCode::NOT_FOUND, "not_found", msg),
             Self::Core(BlindspotError::Validation(msg)) => {
                 (StatusCode::BAD_REQUEST, "validation_error", msg)
             }
@@ -48,13 +46,15 @@ impl IntoResponse for ApiError {
                 "database_unavailable",
                 "Database is not ready".to_string(),
             ),
-            Self::Internal(msg) => (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "internal_error",
-                msg,
-            ),
+            Self::Internal(msg) => (StatusCode::INTERNAL_SERVER_ERROR, "internal_error", msg),
         };
 
-        (status, Json(ErrorEnvelope { error: ErrorBody { code, message } })).into_response()
+        (
+            status,
+            Json(ErrorEnvelope {
+                error: ErrorBody { code, message },
+            }),
+        )
+            .into_response()
     }
 }

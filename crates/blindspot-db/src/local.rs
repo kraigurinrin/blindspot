@@ -5,7 +5,9 @@ use std::path::{Path, PathBuf};
 use rusqlite::Connection;
 
 use crate::migrator::{apply_migrations, Migration};
-use crate::sqlite::{configure_connection, configure_wal, ensure_parent_dir, DbError, SqliteOptions};
+use crate::sqlite::{
+    configure_connection, configure_wal, ensure_parent_dir, DbError, SqliteOptions,
+};
 
 /// Immutable local client migrations (independent of backend migrations).
 pub const LOCAL_MIGRATIONS: &[Migration] = &[Migration {

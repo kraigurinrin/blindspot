@@ -398,7 +398,9 @@ mod tests {
         let repo = SampleInstrumentRepository::new();
         let dan_bau = repo.find_by_id("dan-bau").expect("dan-bau should exist");
         assert_eq!(dan_bau.catalog_code, "BS-CHORD-01");
-        let dan_trung = repo.find_by_id("dan-trung").expect("dan-trung should exist");
+        let dan_trung = repo
+            .find_by_id("dan-trung")
+            .expect("dan-trung should exist");
         assert_eq!(dan_trung.catalog_code, "BS-IDIO-02");
         assert!(matches!(
             repo.find_by_id("nonexistent"),
