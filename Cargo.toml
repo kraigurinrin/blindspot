@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
   "crates/blindspot-core",
+  "crates/blindspot-db",
   "crates/blindspot-instruments",
   "crates/blindspot-ffi",
   "apps/windows",

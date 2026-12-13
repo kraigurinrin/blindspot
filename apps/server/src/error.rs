@@ -21,6 +21,7 @@ pub struct ErrorBody {
 #[derive(Debug)]
 pub enum ApiError {
     Core(BlindspotError),
+    DatabaseUnavailable,
     Internal(String),
 }
 
@@ -42,6 +43,11 @@ impl IntoResponse for ApiError {
             Self::Core(BlindspotError::UnsupportedLanguage(msg)) => {
                 (StatusCode::BAD_REQUEST, "unsupported_language", msg)
             }
+            Self::DatabaseUnavailable => (
+                StatusCode::SERVICE_UNAVAILABLE,
+                "database_unavailable",
+                "Database is not ready".to_string(),
+            ),
             Self::Internal(msg) => (
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "internal_error",

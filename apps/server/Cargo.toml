@@ -7,6 +7,7 @@ license.workspace = true
 [dependencies]
 axum = { workspace = true }
 blindspot-core = { path = "../../crates/blindspot-core" }
+blindspot-db = { path = "../../crates/blindspot-db" }
 blindspot-instruments = { path = "../../crates/blindspot-instruments" }
 serde = { workspace = true }
 serde_json = { workspace = true }
@@ -15,4 +16,5 @@ tokio = { workspace = true }
 
 [dev-dependencies]
 http-body-util = "0.1"
+tempfile = "3.14"
 tower = { version = "0.5", features = ["util"] }

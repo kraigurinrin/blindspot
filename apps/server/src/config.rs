@@ -1,4 +1,5 @@
 use std::net::{IpAddr, SocketAddr};
+use std::path::PathBuf;
 
 use thiserror::Error;
 
@@ -7,6 +8,7 @@ use thiserror::Error;
 pub struct ServerConfig {
     pub host: IpAddr,
     pub port: u16,
+    pub db_path: PathBuf,
 }
 
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -16,20 +18,25 @@ pub enum ConfigError {
 
     #[error("Invalid BLINDSPOT_PORT '{0}': must be a valid port 1..=65535")]
     InvalidPort(String),
+
+    #[error("Invalid BLINDSPOT_DB_PATH: cannot be empty")]
+    InvalidDbPath,
 }
 
 impl ServerConfig {
     /// Loads server configuration from environment variables.
     ///
-    /// Defaults to `127.0.0.1:3000` when `BLINDSPOT_HOST` / `BLINDSPOT_PORT` are unset.
+    /// Defaults: `127.0.0.1:3000` and `data/blindspot-server.db`.
     pub fn from_env() -> Result<Self, ConfigError> {
         let host_raw = std::env::var("BLINDSPOT_HOST").unwrap_or_else(|_| "127.0.0.1".to_string());
         let port_raw = std::env::var("BLINDSPOT_PORT").unwrap_or_else(|_| "3000".to_string());
-        Self::parse(&host_raw, &port_raw)
+        let db_raw = std::env::var("BLINDSPOT_DB_PATH")
+            .unwrap_or_else(|_| "data/blindspot-server.db".to_string());
+        Self::parse(&host_raw, &port_raw, &db_raw)
     }
 
-    /// Parses explicit host and port strings (useful for deterministic testing).
-    pub fn parse(host_raw: &str, port_raw: &str) -> Result<Self, ConfigError> {
+    /// Parses explicit host, port, and database path strings.
+    pub fn parse(host_raw: &str, port_raw: &str, db_raw: &str) -> Result<Self, ConfigError> {
         let host: IpAddr = host_raw
             .trim()
             .parse()
@@ -44,7 +51,16 @@ impl ServerConfig {
             .filter(|&p| p > 0)
             .ok_or_else(|| ConfigError::InvalidPort(port_raw.to_string()))?;
 
-        Ok(Self { host, port })
+        let db_trimmed = db_raw.trim();
+        if db_trimmed.is_empty() {
+            return Err(ConfigError::InvalidDbPath);
+        }
+
+        Ok(Self {
+            host,
+            port,
+            db_path: PathBuf::from(db_trimmed),
+        })
     }
 
     pub fn socket_addr(&self) -> SocketAddr {
@@ -57,24 +73,30 @@ mod tests {
     use super::*;
 
     #[test]
-    fn parses_valid_host_and_port() {
-        let cfg = ServerConfig::parse("127.0.0.1", "8080").expect("valid config");
+    fn parses_valid_host_port_and_db_path() {
+        let cfg =
+            ServerConfig::parse("127.0.0.1", "8080", "/tmp/test.db").expect("valid config");
         assert_eq!(cfg.socket_addr().to_string(), "127.0.0.1:8080");
+        assert_eq!(cfg.db_path, PathBuf::from("/tmp/test.db"));
     }
 
     #[test]
-    fn rejects_invalid_port_and_host() {
+    fn rejects_invalid_port_host_and_db_path() {
         assert!(matches!(
-            ServerConfig::parse("127.0.0.1", "0"),
+            ServerConfig::parse("127.0.0.1", "0", "test.db"),
             Err(ConfigError::InvalidPort(_))
         ));
         assert!(matches!(
-            ServerConfig::parse("127.0.0.1", "abc"),
+            ServerConfig::parse("127.0.0.1", "abc", "test.db"),
             Err(ConfigError::InvalidPort(_))
         ));
         assert!(matches!(
-            ServerConfig::parse("not-an-ip", "3000"),
+            ServerConfig::parse("not-an-ip", "3000", "test.db"),
             Err(ConfigError::InvalidHost(_, _))
+        ));
+        assert!(matches!(
+            ServerConfig::parse("127.0.0.1", "3000", "   "),
+            Err(ConfigError::InvalidDbPath)
         ));
     }
 }
