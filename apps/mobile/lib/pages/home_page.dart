@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../l10n/homepage_data.dart';
 import '../services/rust_bridge_service.dart';
-import '../src/rust/api.dart' show FfiHomepageData;
+import '../src/rust/api.dart' show FfiHomepageData, FfiSoundMapData;
 import '../theme/blindspot_theme.dart';
 import '../widgets/ai_recognition_preview_section.dart';
 import '../widgets/blindspot_app_bar.dart';
@@ -12,6 +12,7 @@ import '../widgets/heritage_mission_section.dart';
 import '../widgets/hero_section.dart';
 import '../widgets/music_lab_preview_section.dart';
 import '../widgets/site_footer.dart';
+import '../widgets/sound_map_section.dart';
 
 class HomePage extends StatefulWidget {
   final BlindspotCoreGateway gateway;
@@ -33,9 +34,11 @@ class _HomePageState extends State<HomePage> {
   String? _errorMessage;
   List<FeaturedInstrument> _instruments = const [];
   FfiHomepageData? _homepageData;
+  FfiSoundMapData? _soundMapData;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   final _featuredKey = GlobalKey();
+  final _soundMapKey = GlobalKey();
   final _regionsKey = GlobalKey();
   final _musicLabKey = GlobalKey();
   final _aiKey = GlobalKey();
@@ -58,10 +61,12 @@ class _HomePageState extends State<HomePage> {
       await widget.gateway.fetchAppInfo();
       await widget.gateway.fetchSupportedLanguages();
       final homeData = await widget.gateway.fetchHomepageData();
+      final soundMap = await widget.gateway.fetchSoundMapData();
       final items = await widget.gateway.fetchInstruments();
       if (!mounted) return;
       setState(() {
         _homepageData = homeData;
+        _soundMapData = soundMap;
         _instruments = items;
         _isLoading = false;
       });
@@ -77,6 +82,7 @@ class _HomePageState extends State<HomePage> {
   void _scrollTo(String sectionId) {
     final targetKey = switch (sectionId) {
       'featured' => _featuredKey,
+      'sound-map' => _soundMapKey,
       'regions' => _regionsKey,
       'music-lab' => _musicLabKey,
       'ai-recognition' => _aiKey,
@@ -173,6 +179,15 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                     EthnicLibrarySection(locale: _locale),
+                    KeyedSubtree(
+                      key: _soundMapKey,
+                      child: SoundMapSection(
+                        locale: _locale,
+                        data: _soundMapData,
+                        isLoading: _isLoading,
+                        errorMessage: _errorMessage,
+                      ),
+                    ),
                     KeyedSubtree(
                       key: _regionsKey,
                       child: CategoriesRegionsSection(

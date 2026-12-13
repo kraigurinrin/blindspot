@@ -3,6 +3,7 @@
 pub mod assets;
 pub mod ethnic_54;
 pub mod homepage;
+pub mod sound_map;
 
 use blindspot_core::{BlindspotError, LocalizedText};
 use serde::{Deserialize, Serialize};

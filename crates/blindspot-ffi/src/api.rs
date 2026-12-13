@@ -1,7 +1,8 @@
 use blindspot_core::{AppInfo, Language};
 use blindspot_instruments::{
-    assets::list_3d_assets, homepage::canonical_homepage_data, Instrument, InstrumentCategory,
-    InstrumentRepository, ProvenanceStatus, SampleInstrumentRepository,
+    assets::list_3d_assets, homepage::canonical_homepage_data, sound_map::sound_map_data,
+    Instrument, InstrumentCategory, InstrumentRepository, ProvenanceStatus,
+    SampleInstrumentRepository,
 };
 
 /// Bilingual string DTO exposed across the Flutter–Rust Bridge.
@@ -252,6 +253,96 @@ pub fn get_3d_assets() -> Result<Vec<FfiModelAssetRef>, String> {
             sha256: a.sha256,
         })
         .collect())
+}
+
+/// Sound Map region DTO exposed to Flutter.
+#[derive(Debug, Clone)]
+pub struct FfiSoundMapRegion {
+    pub id: String,
+    pub name: FfiLocalizedText,
+    pub provinces: String,
+    pub soundscape: String,
+    pub synth_key: String,
+    pub map_x: f64,
+    pub map_y: f64,
+}
+
+/// Sound Map province DTO exposed to Flutter.
+#[derive(Debug, Clone)]
+pub struct FfiSoundMapProvince {
+    pub id: String,
+    pub name: String,
+    pub full_name: String,
+    pub region_id: String,
+    pub tone: String,
+    pub show_label: bool,
+    pub cx: f64,
+    pub cy: f64,
+}
+
+/// Ethnic group summary DTO exposed to Flutter for Sound Map regional lookup.
+#[derive(Debug, Clone)]
+pub struct FfiSoundMapEthnicGroup {
+    pub index: u8,
+    pub id: String,
+    pub name: String,
+    pub primary_instrument: String,
+    pub notes: String,
+    pub region_id: String,
+}
+
+/// Complete Sound Map payload exposed to Flutter.
+#[derive(Debug, Clone)]
+pub struct FfiSoundMapData {
+    pub regions: Vec<FfiSoundMapRegion>,
+    pub provinces: Vec<FfiSoundMapProvince>,
+    pub ethnic_groups: Vec<FfiSoundMapEthnicGroup>,
+}
+
+/// Returns the canonical Wooden Sound Map (8 regions, 63 provinces, 54 ethnic groups).
+pub fn get_sound_map_data() -> Result<FfiSoundMapData, String> {
+    let data = sound_map_data().map_err(|e| e.to_string())?;
+    Ok(FfiSoundMapData {
+        regions: data
+            .regions
+            .into_iter()
+            .map(|r| FfiSoundMapRegion {
+                id: r.id,
+                name: map_text(r.name),
+                provinces: r.provinces,
+                soundscape: r.soundscape,
+                synth_key: r.synth_key,
+                map_x: r.map_x,
+                map_y: r.map_y,
+            })
+            .collect(),
+        provinces: data
+            .provinces
+            .into_iter()
+            .map(|p| FfiSoundMapProvince {
+                id: p.id,
+                name: p.name,
+                full_name: p.full_name,
+                region_id: p.region_id,
+                tone: p.tone,
+                show_label: p.show_label,
+                cx: p.cx,
+                cy: p.cy,
+            })
+            .collect(),
+        ethnic_groups: data
+            .ethnic_groups
+            .into_iter()
+            .map(|e| FfiSoundMapEthnicGroup {
+                index: e.index,
+                id: e.id.to_string(),
+                name: e.name.to_string(),
+                primary_instrument: e.primary_instrument.to_string(),
+                notes: e.notes.to_string(),
+                region_id: e.region_id.to_string(),
+            })
+            .collect(),
+    })
 }
 
 /// Looks up a single instrument by stable ID.

@@ -7,7 +7,7 @@ import 'frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `map_instrument`, `map_text`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// Returns application metadata from the shared Rust core.
 Future<FfiAppInfo> getAppInfo() => RustLib.instance.api.crateApiGetAppInfo();
@@ -27,6 +27,10 @@ Future<FfiHomepageData> getHomepageData() =>
 /// Returns all 31 canonical 3D instrument asset references from Rust Core.
 Future<List<FfiModelAssetRef>> get3DAssets() =>
     RustLib.instance.api.crateApiGet3DAssets();
+
+/// Returns the canonical Wooden Sound Map (8 regions, 63 provinces, 54 ethnic groups).
+Future<FfiSoundMapData> getSoundMapData() =>
+    RustLib.instance.api.crateApiGetSoundMapData();
 
 /// Looks up a single instrument by stable ID.
 Future<FfiInstrument> getInstrumentById({required String id}) =>
@@ -459,4 +463,162 @@ class FfiScalePreview {
           name == other.name &&
           systemNote == other.systemNote &&
           intervals == other.intervals;
+}
+
+/// Complete Sound Map payload exposed to Flutter.
+class FfiSoundMapData {
+  final List<FfiSoundMapRegion> regions;
+  final List<FfiSoundMapProvince> provinces;
+  final List<FfiSoundMapEthnicGroup> ethnicGroups;
+
+  const FfiSoundMapData({
+    required this.regions,
+    required this.provinces,
+    required this.ethnicGroups,
+  });
+
+  @override
+  int get hashCode =>
+      regions.hashCode ^ provinces.hashCode ^ ethnicGroups.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FfiSoundMapData &&
+          runtimeType == other.runtimeType &&
+          regions == other.regions &&
+          provinces == other.provinces &&
+          ethnicGroups == other.ethnicGroups;
+}
+
+/// Ethnic group summary DTO exposed to Flutter for Sound Map regional lookup.
+class FfiSoundMapEthnicGroup {
+  final int index;
+  final String id;
+  final String name;
+  final String primaryInstrument;
+  final String notes;
+  final String regionId;
+
+  const FfiSoundMapEthnicGroup({
+    required this.index,
+    required this.id,
+    required this.name,
+    required this.primaryInstrument,
+    required this.notes,
+    required this.regionId,
+  });
+
+  @override
+  int get hashCode =>
+      index.hashCode ^
+      id.hashCode ^
+      name.hashCode ^
+      primaryInstrument.hashCode ^
+      notes.hashCode ^
+      regionId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FfiSoundMapEthnicGroup &&
+          runtimeType == other.runtimeType &&
+          index == other.index &&
+          id == other.id &&
+          name == other.name &&
+          primaryInstrument == other.primaryInstrument &&
+          notes == other.notes &&
+          regionId == other.regionId;
+}
+
+/// Sound Map province DTO exposed to Flutter.
+class FfiSoundMapProvince {
+  final String id;
+  final String name;
+  final String fullName;
+  final String regionId;
+  final String tone;
+  final bool showLabel;
+  final double cx;
+  final double cy;
+
+  const FfiSoundMapProvince({
+    required this.id,
+    required this.name,
+    required this.fullName,
+    required this.regionId,
+    required this.tone,
+    required this.showLabel,
+    required this.cx,
+    required this.cy,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      fullName.hashCode ^
+      regionId.hashCode ^
+      tone.hashCode ^
+      showLabel.hashCode ^
+      cx.hashCode ^
+      cy.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FfiSoundMapProvince &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          fullName == other.fullName &&
+          regionId == other.regionId &&
+          tone == other.tone &&
+          showLabel == other.showLabel &&
+          cx == other.cx &&
+          cy == other.cy;
+}
+
+/// Sound Map region DTO exposed to Flutter.
+class FfiSoundMapRegion {
+  final String id;
+  final FfiLocalizedText name;
+  final String provinces;
+  final String soundscape;
+  final String synthKey;
+  final double mapX;
+  final double mapY;
+
+  const FfiSoundMapRegion({
+    required this.id,
+    required this.name,
+    required this.provinces,
+    required this.soundscape,
+    required this.synthKey,
+    required this.mapX,
+    required this.mapY,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      provinces.hashCode ^
+      soundscape.hashCode ^
+      synthKey.hashCode ^
+      mapX.hashCode ^
+      mapY.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FfiSoundMapRegion &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          provinces == other.provinces &&
+          soundscape == other.soundscape &&
+          synthKey == other.synthKey &&
+          mapX == other.mapX &&
+          mapY == other.mapY;
 }

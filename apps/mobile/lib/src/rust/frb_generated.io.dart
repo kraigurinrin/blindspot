@@ -22,6 +22,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String dco_decode_String(dynamic raw);
 
   @protected
+  bool dco_decode_bool(dynamic raw);
+
+  @protected
   double dco_decode_f_64(dynamic raw);
 
   @protected
@@ -64,6 +67,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FfiScalePreview dco_decode_ffi_scale_preview(dynamic raw);
 
   @protected
+  FfiSoundMapData dco_decode_ffi_sound_map_data(dynamic raw);
+
+  @protected
+  FfiSoundMapEthnicGroup dco_decode_ffi_sound_map_ethnic_group(dynamic raw);
+
+  @protected
+  FfiSoundMapProvince dco_decode_ffi_sound_map_province(dynamic raw);
+
+  @protected
+  FfiSoundMapRegion dco_decode_ffi_sound_map_region(dynamic raw);
+
+  @protected
   List<FfiAiWorkflowStep> dco_decode_list_ffi_ai_workflow_step(dynamic raw);
 
   @protected
@@ -91,6 +106,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<FfiScalePreview> dco_decode_list_ffi_scale_preview(dynamic raw);
 
   @protected
+  List<FfiSoundMapEthnicGroup> dco_decode_list_ffi_sound_map_ethnic_group(
+      dynamic raw);
+
+  @protected
+  List<FfiSoundMapProvince> dco_decode_list_ffi_sound_map_province(dynamic raw);
+
+  @protected
+  List<FfiSoundMapRegion> dco_decode_list_ffi_sound_map_region(dynamic raw);
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
@@ -104,6 +129,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String sse_decode_String(SseDeserializer deserializer);
+
+  @protected
+  bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
   double sse_decode_f_64(SseDeserializer deserializer);
@@ -151,6 +179,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FfiScalePreview sse_decode_ffi_scale_preview(SseDeserializer deserializer);
 
   @protected
+  FfiSoundMapData sse_decode_ffi_sound_map_data(SseDeserializer deserializer);
+
+  @protected
+  FfiSoundMapEthnicGroup sse_decode_ffi_sound_map_ethnic_group(
+      SseDeserializer deserializer);
+
+  @protected
+  FfiSoundMapProvince sse_decode_ffi_sound_map_province(
+      SseDeserializer deserializer);
+
+  @protected
+  FfiSoundMapRegion sse_decode_ffi_sound_map_region(
+      SseDeserializer deserializer);
+
+  @protected
   List<FfiAiWorkflowStep> sse_decode_list_ffi_ai_workflow_step(
       SseDeserializer deserializer);
 
@@ -187,6 +230,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       SseDeserializer deserializer);
 
   @protected
+  List<FfiSoundMapEthnicGroup> sse_decode_list_ffi_sound_map_ethnic_group(
+      SseDeserializer deserializer);
+
+  @protected
+  List<FfiSoundMapProvince> sse_decode_list_ffi_sound_map_province(
+      SseDeserializer deserializer);
+
+  @protected
+  List<FfiSoundMapRegion> sse_decode_list_ffi_sound_map_region(
+      SseDeserializer deserializer);
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
@@ -202,10 +257,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
-  bool sse_decode_bool(SseDeserializer deserializer);
+  void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
-  void sse_encode_String(String self, SseSerializer serializer);
+  void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
   void sse_encode_f_64(double self, SseSerializer serializer);
@@ -261,6 +316,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       FfiScalePreview self, SseSerializer serializer);
 
   @protected
+  void sse_encode_ffi_sound_map_data(
+      FfiSoundMapData self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ffi_sound_map_ethnic_group(
+      FfiSoundMapEthnicGroup self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ffi_sound_map_province(
+      FfiSoundMapProvince self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ffi_sound_map_region(
+      FfiSoundMapRegion self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_ffi_ai_workflow_step(
       List<FfiAiWorkflowStep> self, SseSerializer serializer);
 
@@ -297,6 +368,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       List<FfiScalePreview> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_ffi_sound_map_ethnic_group(
+      List<FfiSoundMapEthnicGroup> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ffi_sound_map_province(
+      List<FfiSoundMapProvince> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ffi_sound_map_region(
+      List<FfiSoundMapRegion> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_prim_u_8_strict(
       Uint8List self, SseSerializer serializer);
 
@@ -311,9 +394,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_bool(bool self, SseSerializer serializer);
 }
 
 // Section: wire_class

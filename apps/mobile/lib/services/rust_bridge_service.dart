@@ -7,6 +7,7 @@ abstract class BlindspotCoreGateway {
   Future<rust_api.FfiAppInfo> fetchAppInfo();
   Future<List<rust_api.FfiLanguageOption>> fetchSupportedLanguages();
   Future<rust_api.FfiHomepageData> fetchHomepageData();
+  Future<rust_api.FfiSoundMapData> fetchSoundMapData();
   Future<List<FeaturedInstrument>> fetchInstruments();
   Future<FeaturedInstrument> fetchInstrumentById(String id);
 }
@@ -27,6 +28,10 @@ class FrbBlindspotGateway implements BlindspotCoreGateway {
   @override
   Future<rust_api.FfiHomepageData> fetchHomepageData() =>
       rust_api.getHomepageData();
+
+  @override
+  Future<rust_api.FfiSoundMapData> fetchSoundMapData() =>
+      rust_api.getSoundMapData();
 
   @override
   Future<List<FeaturedInstrument>> fetchInstruments() async {

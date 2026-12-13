@@ -62,6 +62,25 @@ export struct EthnicRowData {
     facets: string,
 }
 
+export struct SoundMapRegionData {
+    id: string,
+    name: string,
+    provinces: string,
+    soundscape: string,
+    synth_key: string,
+    ethnic_summary: string,
+}
+
+export struct SoundMapProvinceData {
+    id: string,
+    name: string,
+    full_name: string,
+    region_id: string,
+    tone: string,
+    cx: float,
+    cy: float,
+}
+
 export component BlindspotHomeWindow inherits Window {
     title: "Blindspot — Vietnamese Traditional Instrument Museum";
     preferred-width: 1200px;
@@ -103,12 +122,21 @@ export component BlindspotHomeWindow inherits Window {
     in property <[EthnicRowData]> ethnic-groups: [];
     in property <string> selected-ethnic-region: "all";
     in property <int> ethnic-count: 54;
+    in property <[SoundMapRegionData]> sound-regions: [];
+    in property <[SoundMapProvinceData]> sound-provinces: [];
+    in property <string> selected-sound-region-id: "tay-nguyen";
+    in property <string> active-sound-region-name: "";
+    in property <string> active-sound-provinces: "";
+    in property <string> active-sound-soundscape: "";
+    in property <string> active-sound-instrument: "";
+    in property <string> active-sound-ethnic-summary: "";
 
     callback toggle-language(string);
     callback retry-load();
     callback select-instrument(string);
     callback select-scale(string);
     callback filter-ethnic-region(string);
+    callback select-sound-region(string);
     callback navigate-section(string);
 
     VerticalBox {
@@ -542,6 +570,143 @@ export component BlindspotHomeWindow inherits Window {
                                 }
                                 Text { text: eth.notes; font-size: 12.5px; color: #3D2800; wrap: word-wrap; }
                                 Text { text: eth.facets; font-size: 11px; color: #604106; }
+                            }
+                        }
+                    }
+                }
+
+                // 3.5 Wooden Sound Map (63 Provinces, 8 Cultural Regions)
+                Rectangle {
+                    background: #EFE7D6;
+                    border-width: 1px;
+                    border-color: #3D280022;
+
+                    VerticalBox {
+                        padding: 28px;
+                        spacing: 16px;
+
+                        Text {
+                            text: root.current-lang == "vi" ? "Bản đồ Âm thanh Việt Nam" : "Vietnam Wooden Sound Map";
+                            color: #2E2318;
+                            font-size: 22px;
+                            font-weight: 700;
+                        }
+
+                        Text {
+                            text: root.current-lang == "vi"
+                                ? "Khám phá 63 tỉnh thành và 8 vùng văn hóa âm thanh bản địa trên bản đồ ghép gỗ ngoại tuyến."
+                                : "Explore all 63 provinces and 8 indigenous soundscape regions on the offline wooden mosaic map.";
+                            color: #5C4738;
+                            font-size: 13px;
+                            wrap: word-wrap;
+                        }
+
+                        HorizontalBox {
+                            spacing: 8px;
+                            for reg in root.sound-regions : Rectangle {
+                                height: 32px;
+                                border-radius: 16px;
+                                background: root.selected-sound-region-id == reg.id ? #8B5A2B : #FBF5E7;
+                                border-width: 1px;
+                                border-color: root.selected-sound-region-id == reg.id ? #8B5A2B : #3D280038;
+                                TouchArea {
+                                    clicked => {
+                                        root.select-sound-region(reg.id);
+                                    }
+                                }
+                                HorizontalBox {
+                                    padding-left: 12px;
+                                    padding-right: 12px;
+                                    Text {
+                                        text: reg.name;
+                                        color: root.selected-sound-region-id == reg.id ? #FBF5E7 : #2E2318;
+                                        font-size: 12px;
+                                        font-weight: 600;
+                                        vertical-alignment: center;
+                                    }
+                                }
+                            }
+                        }
+
+                        HorizontalBox {
+                            spacing: 20px;
+
+                            // Left: Interactive Wooden Mosaic Map (63 provinces)
+                            Rectangle {
+                                width: 340px;
+                                height: 340px;
+                                border-radius: 14px;
+                                background: #FBF5E7;
+                                border-width: 1px;
+                                border-color: #3D280038;
+
+                                for prov in root.sound-provinces : Rectangle {
+                                    x: (prov.cx / 600) * 316px + 12px - 6px;
+                                    y: (prov.cy / 600) * 316px + 12px - 6px;
+                                    width: prov.region_id == root.selected-sound-region-id ? 14px : 11px;
+                                    height: prov.region_id == root.selected-sound-region-id ? 14px : 11px;
+                                    border-radius: 3px;
+                                    background: prov.tone == "walnut" ? #4A2E1B
+                                        : prov.tone == "rosewood" ? #6E2C1B
+                                        : prov.tone == "oak" ? #B07D4F
+                                        : #D2AC7E;
+                                    border-width: prov.region_id == root.selected-sound-region-id ? 2px : 1px;
+                                    border-color: prov.region_id == root.selected-sound-region-id ? #D9B277 : #2E231844;
+                                    TouchArea {
+                                        clicked => {
+                                            root.select-sound-region(prov.region_id);
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Right: Selected Region Details
+                            Rectangle {
+                                border-radius: 14px;
+                                background: #FBF5E7;
+                                border-width: 1px;
+                                border-color: #3D280038;
+
+                                VerticalBox {
+                                    padding: 20px;
+                                    spacing: 10px;
+
+                                    Text {
+                                        text: root.active-sound-region-name;
+                                        color: #2E2318;
+                                        font-size: 20px;
+                                        font-weight: 700;
+                                    }
+
+                                    Text {
+                                        text: (root.current-lang == "vi" ? "Tỉnh thành: " : "Provinces: ") + root.active-sound-provinces;
+                                        color: #5C4738;
+                                        font-size: 13px;
+                                        wrap: word-wrap;
+                                    }
+
+                                    Text {
+                                        text: (root.current-lang == "vi" ? "Không gian âm thanh: " : "Soundscape: ") + root.active-sound-soundscape;
+                                        color: #2E2318;
+                                        font-size: 13px;
+                                        wrap: word-wrap;
+                                    }
+
+                                    Text {
+                                        text: (root.current-lang == "vi" ? "Nhạc cụ tiêu biểu: " : "Representative instrument: ") + root.active-sound-instrument;
+                                        color: #8B5A2B;
+                                        font-size: 13px;
+                                        font-weight: 600;
+                                        wrap: word-wrap;
+                                    }
+
+                                    Text {
+                                        text: (root.current-lang == "vi" ? "Cộng đồng dân tộc: " : "Ethnic communities: ") + root.active-sound-ethnic-summary;
+                                        color: #5C4738;
+                                        font-size: 12px;
+                                        wrap: word-wrap;
+                                    }
+                                }
                             }
                         }
                     }

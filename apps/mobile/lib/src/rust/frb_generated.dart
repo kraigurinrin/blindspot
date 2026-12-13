@@ -68,7 +68,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.11.1';
 
   @override
-  int get rustContentHash => -7112843;
+  int get rustContentHash => 1275921534;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -88,6 +88,8 @@ abstract class RustLibApi extends BaseApi {
   Future<FfiInstrument> crateApiGetInstrumentById({required String id});
 
   Future<List<FfiInstrument>> crateApiGetInstruments();
+
+  Future<FfiSoundMapData> crateApiGetSoundMapData();
 
   Future<List<FfiLanguageOption>> crateApiGetSupportedLanguages();
 }
@@ -217,12 +219,35 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<List<FfiLanguageOption>> crateApiGetSupportedLanguages() {
+  Future<FfiSoundMapData> crateApiGetSoundMapData() {
     return handler.executeNormal(NormalTask(
       callFfi: (port_) {
         final serializer = SseSerializer(generalizedFrbRustBinding);
         pdeCallFfi(generalizedFrbRustBinding, serializer,
             funcId: 6, port: port_);
+      },
+      codec: SseCodec(
+        decodeSuccessData: sse_decode_ffi_sound_map_data,
+        decodeErrorData: sse_decode_String,
+      ),
+      constMeta: kCrateApiGetSoundMapDataConstMeta,
+      argValues: [],
+      apiImpl: this,
+    ));
+  }
+
+  TaskConstMeta get kCrateApiGetSoundMapDataConstMeta => const TaskConstMeta(
+        debugName: "get_sound_map_data",
+        argNames: [],
+      );
+
+  @override
+  Future<List<FfiLanguageOption>> crateApiGetSupportedLanguages() {
+    return handler.executeNormal(NormalTask(
+      callFfi: (port_) {
+        final serializer = SseSerializer(generalizedFrbRustBinding);
+        pdeCallFfi(generalizedFrbRustBinding, serializer,
+            funcId: 7, port: port_);
       },
       codec: SseCodec(
         decodeSuccessData: sse_decode_list_ffi_language_option,
@@ -244,6 +269,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   String dco_decode_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as String;
+  }
+
+  @protected
+  bool dco_decode_bool(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as bool;
   }
 
   @protected
@@ -443,6 +474,70 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  FfiSoundMapData dco_decode_ffi_sound_map_data(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return FfiSoundMapData(
+      regions: dco_decode_list_ffi_sound_map_region(arr[0]),
+      provinces: dco_decode_list_ffi_sound_map_province(arr[1]),
+      ethnicGroups: dco_decode_list_ffi_sound_map_ethnic_group(arr[2]),
+    );
+  }
+
+  @protected
+  FfiSoundMapEthnicGroup dco_decode_ffi_sound_map_ethnic_group(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return FfiSoundMapEthnicGroup(
+      index: dco_decode_u_8(arr[0]),
+      id: dco_decode_String(arr[1]),
+      name: dco_decode_String(arr[2]),
+      primaryInstrument: dco_decode_String(arr[3]),
+      notes: dco_decode_String(arr[4]),
+      regionId: dco_decode_String(arr[5]),
+    );
+  }
+
+  @protected
+  FfiSoundMapProvince dco_decode_ffi_sound_map_province(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    return FfiSoundMapProvince(
+      id: dco_decode_String(arr[0]),
+      name: dco_decode_String(arr[1]),
+      fullName: dco_decode_String(arr[2]),
+      regionId: dco_decode_String(arr[3]),
+      tone: dco_decode_String(arr[4]),
+      showLabel: dco_decode_bool(arr[5]),
+      cx: dco_decode_f_64(arr[6]),
+      cy: dco_decode_f_64(arr[7]),
+    );
+  }
+
+  @protected
+  FfiSoundMapRegion dco_decode_ffi_sound_map_region(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    return FfiSoundMapRegion(
+      id: dco_decode_String(arr[0]),
+      name: dco_decode_ffi_localized_text(arr[1]),
+      provinces: dco_decode_String(arr[2]),
+      soundscape: dco_decode_String(arr[3]),
+      synthKey: dco_decode_String(arr[4]),
+      mapX: dco_decode_f_64(arr[5]),
+      mapY: dco_decode_f_64(arr[6]),
+    );
+  }
+
+  @protected
   List<FfiAiWorkflowStep> dco_decode_list_ffi_ai_workflow_step(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_ffi_ai_workflow_step).toList();
@@ -497,6 +592,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<FfiSoundMapEthnicGroup> dco_decode_list_ffi_sound_map_ethnic_group(
+      dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_ffi_sound_map_ethnic_group)
+        .toList();
+  }
+
+  @protected
+  List<FfiSoundMapProvince> dco_decode_list_ffi_sound_map_province(
+      dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_ffi_sound_map_province)
+        .toList();
+  }
+
+  @protected
+  List<FfiSoundMapRegion> dco_decode_list_ffi_sound_map_region(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_ffi_sound_map_region).toList();
+  }
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as Uint8List;
@@ -525,6 +644,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_list_prim_u_8_strict(deserializer);
     return utf8.decoder.convert(inner);
+  }
+
+  @protected
+  bool sse_decode_bool(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getUint8() != 0;
   }
 
   @protected
@@ -726,6 +851,82 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  FfiSoundMapData sse_decode_ffi_sound_map_data(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_regions = sse_decode_list_ffi_sound_map_region(deserializer);
+    var var_provinces = sse_decode_list_ffi_sound_map_province(deserializer);
+    var var_ethnicGroups =
+        sse_decode_list_ffi_sound_map_ethnic_group(deserializer);
+    return FfiSoundMapData(
+        regions: var_regions,
+        provinces: var_provinces,
+        ethnicGroups: var_ethnicGroups);
+  }
+
+  @protected
+  FfiSoundMapEthnicGroup sse_decode_ffi_sound_map_ethnic_group(
+      SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_index = sse_decode_u_8(deserializer);
+    var var_id = sse_decode_String(deserializer);
+    var var_name = sse_decode_String(deserializer);
+    var var_primaryInstrument = sse_decode_String(deserializer);
+    var var_notes = sse_decode_String(deserializer);
+    var var_regionId = sse_decode_String(deserializer);
+    return FfiSoundMapEthnicGroup(
+        index: var_index,
+        id: var_id,
+        name: var_name,
+        primaryInstrument: var_primaryInstrument,
+        notes: var_notes,
+        regionId: var_regionId);
+  }
+
+  @protected
+  FfiSoundMapProvince sse_decode_ffi_sound_map_province(
+      SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_String(deserializer);
+    var var_name = sse_decode_String(deserializer);
+    var var_fullName = sse_decode_String(deserializer);
+    var var_regionId = sse_decode_String(deserializer);
+    var var_tone = sse_decode_String(deserializer);
+    var var_showLabel = sse_decode_bool(deserializer);
+    var var_cx = sse_decode_f_64(deserializer);
+    var var_cy = sse_decode_f_64(deserializer);
+    return FfiSoundMapProvince(
+        id: var_id,
+        name: var_name,
+        fullName: var_fullName,
+        regionId: var_regionId,
+        tone: var_tone,
+        showLabel: var_showLabel,
+        cx: var_cx,
+        cy: var_cy);
+  }
+
+  @protected
+  FfiSoundMapRegion sse_decode_ffi_sound_map_region(
+      SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_String(deserializer);
+    var var_name = sse_decode_ffi_localized_text(deserializer);
+    var var_provinces = sse_decode_String(deserializer);
+    var var_soundscape = sse_decode_String(deserializer);
+    var var_synthKey = sse_decode_String(deserializer);
+    var var_mapX = sse_decode_f_64(deserializer);
+    var var_mapY = sse_decode_f_64(deserializer);
+    return FfiSoundMapRegion(
+        id: var_id,
+        name: var_name,
+        provinces: var_provinces,
+        soundscape: var_soundscape,
+        synthKey: var_synthKey,
+        mapX: var_mapX,
+        mapY: var_mapY);
+  }
+
+  @protected
   List<FfiAiWorkflowStep> sse_decode_list_ffi_ai_workflow_step(
       SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -843,6 +1044,45 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<FfiSoundMapEthnicGroup> sse_decode_list_ffi_sound_map_ethnic_group(
+      SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <FfiSoundMapEthnicGroup>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_ffi_sound_map_ethnic_group(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<FfiSoundMapProvince> sse_decode_list_ffi_sound_map_province(
+      SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <FfiSoundMapProvince>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_ffi_sound_map_province(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<FfiSoundMapRegion> sse_decode_list_ffi_sound_map_region(
+      SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <FfiSoundMapRegion>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_ffi_sound_map_region(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
@@ -873,15 +1113,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  bool sse_decode_bool(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getUint8() != 0;
-  }
-
-  @protected
   void sse_encode_String(String self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_prim_u_8_strict(utf8.encoder.convert(self), serializer);
+  }
+
+  @protected
+  void sse_encode_bool(bool self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putUint8(self ? 1 : 0);
   }
 
   @protected
@@ -1027,6 +1267,54 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_ffi_sound_map_data(
+      FfiSoundMapData self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_ffi_sound_map_region(self.regions, serializer);
+    sse_encode_list_ffi_sound_map_province(self.provinces, serializer);
+    sse_encode_list_ffi_sound_map_ethnic_group(self.ethnicGroups, serializer);
+  }
+
+  @protected
+  void sse_encode_ffi_sound_map_ethnic_group(
+      FfiSoundMapEthnicGroup self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_8(self.index, serializer);
+    sse_encode_String(self.id, serializer);
+    sse_encode_String(self.name, serializer);
+    sse_encode_String(self.primaryInstrument, serializer);
+    sse_encode_String(self.notes, serializer);
+    sse_encode_String(self.regionId, serializer);
+  }
+
+  @protected
+  void sse_encode_ffi_sound_map_province(
+      FfiSoundMapProvince self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.id, serializer);
+    sse_encode_String(self.name, serializer);
+    sse_encode_String(self.fullName, serializer);
+    sse_encode_String(self.regionId, serializer);
+    sse_encode_String(self.tone, serializer);
+    sse_encode_bool(self.showLabel, serializer);
+    sse_encode_f_64(self.cx, serializer);
+    sse_encode_f_64(self.cy, serializer);
+  }
+
+  @protected
+  void sse_encode_ffi_sound_map_region(
+      FfiSoundMapRegion self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.id, serializer);
+    sse_encode_ffi_localized_text(self.name, serializer);
+    sse_encode_String(self.provinces, serializer);
+    sse_encode_String(self.soundscape, serializer);
+    sse_encode_String(self.synthKey, serializer);
+    sse_encode_f_64(self.mapX, serializer);
+    sse_encode_f_64(self.mapY, serializer);
+  }
+
+  @protected
   void sse_encode_list_ffi_ai_workflow_step(
       List<FfiAiWorkflowStep> self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -1117,6 +1405,36 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_ffi_sound_map_ethnic_group(
+      List<FfiSoundMapEthnicGroup> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_ffi_sound_map_ethnic_group(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_ffi_sound_map_province(
+      List<FfiSoundMapProvince> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_ffi_sound_map_province(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_ffi_sound_map_region(
+      List<FfiSoundMapRegion> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_ffi_sound_map_region(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_prim_u_8_strict(
       Uint8List self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -1145,11 +1463,5 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_i_32(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putInt32(self);
-  }
-
-  @protected
-  void sse_encode_bool(bool self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putUint8(self ? 1 : 0);
   }
 }

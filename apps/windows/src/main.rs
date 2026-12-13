@@ -4,8 +4,8 @@ use std::rc::Rc;
 
 use blindspot_core::Language;
 use blindspot_instruments::{
-    ethnic_54::all_54_ethnic_groups, homepage::canonical_homepage_data, InstrumentRepository,
-    ProvenanceStatus, SampleInstrumentRepository,
+    ethnic_54::all_54_ethnic_groups, homepage::canonical_homepage_data, sound_map::sound_map_data,
+    InstrumentRepository, ProvenanceStatus, SampleInstrumentRepository,
 };
 use slint::{ModelRc, SharedString, VecModel};
 
@@ -124,6 +124,42 @@ fn apply_scale(window: &BlindspotHomeWindow, lang: Language, scale_id: &str) {
     window.set_active_intervals(ModelRc::from(Rc::new(VecModel::from(intervals))));
 }
 
+fn apply_sound_region(window: &BlindspotHomeWindow, lang: Language, region_id: &str) {
+    let Ok(sm) = sound_map_data() else {
+        return;
+    };
+    let selected = sm
+        .regions
+        .iter()
+        .find(|r| r.id == region_id)
+        .or_else(|| sm.regions.first());
+    let Some(reg) = selected else {
+        return;
+    };
+
+    window.set_selected_sound_region_id(SharedString::from(reg.id.as_str()));
+    window.set_active_sound_region_name(SharedString::from(reg.name.resolve(lang)));
+    window.set_active_sound_provinces(SharedString::from(reg.provinces.as_str()));
+    window.set_active_sound_soundscape(SharedString::from(reg.soundscape.as_str()));
+    window.set_active_sound_instrument(SharedString::from(reg.synth_key.as_str()));
+
+    let ethnic_names: Vec<String> = sm
+        .ethnic_groups
+        .iter()
+        .filter(|g| g.region_id == reg.id)
+        .map(|g| format!("{} ({})", g.name, g.primary_instrument))
+        .collect();
+    let summary = if ethnic_names.is_empty() {
+        match lang {
+            Language::Vi => "Đang cập nhật dữ liệu cộng đồng".to_string(),
+            Language::En => "Community data pending".to_string(),
+        }
+    } else {
+        ethnic_names.join(" · ")
+    };
+    window.set_active_sound_ethnic_summary(SharedString::from(summary));
+}
+
 fn apply_state(window: &BlindspotHomeWindow, lang: Language) {
     let data = canonical_homepage_data();
     window.set_current_lang(SharedString::from(lang.code()));
@@ -209,6 +245,57 @@ fn apply_state(window: &BlindspotHomeWindow, lang: Language) {
         .collect();
     window.set_heritage_pillars(ModelRc::from(Rc::new(VecModel::from(pillars))));
 
+    if let Ok(sm) = sound_map_data() {
+        let sound_regions: Vec<SoundMapRegionData> = sm
+            .regions
+            .iter()
+            .map(|r| {
+                let ethnic_summary = sm
+                    .ethnic_groups
+                    .iter()
+                    .filter(|g| g.region_id == r.id)
+                    .map(|g| format!("{} ({})", g.name, g.primary_instrument))
+                    .collect::<Vec<_>>()
+                    .join(" · ");
+                SoundMapRegionData {
+                    id: SharedString::from(r.id.as_str()),
+                    name: SharedString::from(r.name.resolve(lang)),
+                    provinces: SharedString::from(r.provinces.as_str()),
+                    soundscape: SharedString::from(r.soundscape.as_str()),
+                    synth_key: SharedString::from(r.synth_key.as_str()),
+                    ethnic_summary: SharedString::from(ethnic_summary),
+                }
+            })
+            .collect();
+        window.set_sound_regions(ModelRc::from(Rc::new(VecModel::from(sound_regions))));
+
+        let sound_provinces: Vec<SoundMapProvinceData> = sm
+            .provinces
+            .iter()
+            .map(|p| SoundMapProvinceData {
+                id: SharedString::from(p.id.as_str()),
+                name: SharedString::from(p.name.as_str()),
+                full_name: SharedString::from(p.full_name.as_str()),
+                region_id: SharedString::from(p.region_id.as_str()),
+                tone: SharedString::from(p.tone.as_str()),
+                cx: p.cx as f32,
+                cy: p.cy as f32,
+            })
+            .collect();
+        window.set_sound_provinces(ModelRc::from(Rc::new(VecModel::from(sound_provinces))));
+
+        let active_sound_region = window.get_selected_sound_region_id();
+        apply_sound_region(
+            window,
+            lang,
+            if active_sound_region.is_empty() {
+                "tay-nguyen"
+            } else {
+                active_sound_region.as_str()
+            },
+        );
+    }
+
     match build_cards(lang) {
         Ok(cards) => {
             window.set_error_message(SharedString::from(""));
@@ -282,6 +369,14 @@ fn main() -> Result<(), slint::PlatformError> {
         }
     });
 
+    let weak_sound = window.as_weak();
+    window.on_select_sound_region(move |region_id| {
+        if let Some(win) = weak_sound.upgrade() {
+            let lang = Language::from_code(win.get_current_lang().as_str()).unwrap_or(Language::Vi);
+            apply_sound_region(&win, lang, region_id.as_str());
+        }
+    });
+
     let weak_nav = window.as_weak();
     window.on_navigate_section(move |_section| {
         if let Some(_win) = weak_nav.upgrade() {
@@ -317,5 +412,9 @@ mod tests {
         assert_eq!(home.heritage_pillars.len(), 3);
         assert_eq!(build_ethnic_rows("all").len(), 54);
         assert!(!build_ethnic_rows("tay-nguyen").is_empty());
+
+        let sm = sound_map_data().expect("sound map data should load");
+        assert_eq!(sm.regions.len(), 8);
+        assert_eq!(sm.provinces.len(), 63);
     }
 }
