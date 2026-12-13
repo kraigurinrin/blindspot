@@ -2,7 +2,13 @@
 // Plays authentic recorded Vietnamese instrument samples (/assets/instruments/<id>/)
 // with pitch-calibrated Web Audio AudioBufferSourceNode sampling and clean fallback.
 
+import { base } from '$app/paths';
 import type { SynthInstrumentKey } from '$lib/data/platform';
+
+function withBase(url: string): string {
+  if (!url.startsWith('/') || !base) return url;
+  return `${base}${url}`;
+}
 
 let sharedCtx: AudioContext | null = null;
 let sharedAnalyser: AnalyserNode | null = null;
@@ -77,7 +83,7 @@ export async function ensureSampleLoaded(
 
   const task = (async () => {
     try {
-      const res = await fetch(`/assets/instruments/${instrument}/one-shot.wav`);
+      const res = await fetch(withBase(`/assets/instruments/${instrument}/one-shot.wav`));
       if (!res.ok) return null;
       const arr = await res.arrayBuffer();
       const buf = await ctx.decodeAudioData(arr);
@@ -236,7 +242,7 @@ export async function playAssetOrSynth(
   stopActiveAudio();
 
   try {
-    const audio = new Audio(assetUrl);
+    const audio = new Audio(withBase(assetUrl));
     audio.volume = options?.modernBeat ? 0.85 : 0.95;
     activeHtmlAudio = audio;
 
