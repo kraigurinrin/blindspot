@@ -44,9 +44,16 @@ class FrbBlindspotGateway implements BlindspotCoreGateway {
     final motif = switch (item.illustrationKey) {
       'dan-bau' => InstrumentMotif.danBau,
       'dan-tranh' => InstrumentMotif.danTranh,
+      'dan-tinh' => InstrumentMotif.danTinh,
+      'khen-mong' => InstrumentMotif.khenMong,
       'cong-chieng' => InstrumentMotif.congChieng,
-      _ => InstrumentMotif.saoTruc,
+      _ => InstrumentMotif.danTrung,
     };
+
+    final curated = featuredInstruments.cast<FeaturedInstrument?>().firstWhere(
+          (entry) => entry?.id == item.id,
+          orElse: () => null,
+        );
 
     return FeaturedInstrument(
       id: item.id,
@@ -57,11 +64,15 @@ class FrbBlindspotGateway implements BlindspotCoreGateway {
         vi: item.categoryLabel.vi,
         en: item.categoryLabel.en,
       ),
+      origin: curated?.origin ?? LocalizedText(vi: item.region.vi, en: item.region.en),
+      ethnicGroup: curated?.ethnicGroup ?? const LocalizedText(vi: '', en: ''),
       region: LocalizedText(vi: item.region.vi, en: item.region.en),
       description: LocalizedText(
         vi: item.description.vi,
         en: item.description.en,
       ),
+      introduction: curated?.introduction ??
+          LocalizedText(vi: item.description.vi, en: item.description.en),
       acousticHighlight: LocalizedText(
         vi: item.acousticHighlight.vi,
         en: item.acousticHighlight.en,

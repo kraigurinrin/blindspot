@@ -60,7 +60,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('BLINDSPOT'), findsWidgets);
-    expect(find.text('Đàn Bầu'), findsOneWidget);
+    expect(find.text('Đàn bầu'), findsWidgets);
     expect(find.text('Khám phá Bảo tàng'), findsOneWidget);
 
     await tester.tap(find.text('EN'));

@@ -1,36 +1,47 @@
-/* Design tokens aligned with Design.md (Sơn mài & Parchment Museum System) */
+/* Design tokens aligned with Design.md (Cream, Coffee & Ink Editorial System) */
 :root {
+  /* Canonical Reference Palette */
+  --cream: #fbf5e7;
+  --coffee: #3d2800;
+  --mocha: #604106;
+  --ink: #000000;
+  --ash: #c4c4c4;
+  --tangerine: #ff7b02;
+  --cobalt: #1673ff;
+
   /* Surfaces */
-  --bg-parchment: #f6f2ea;
-  --bg-linen: #ede6d8;
-  --bg-paper: #fcf9f3;
-  --bg-lacquer: #171412;
-  --bg-lacquer-elevated: #231e1b;
+  --bg-parchment: var(--cream);
+  --bg-linen: #f3ebd8;
+  --bg-paper: #fffdf8;
+  --bg-lacquer: var(--coffee);
+  --bg-lacquer-elevated: var(--mocha);
 
   /* Ink */
-  --ink-primary: #1c1917;
-  --ink-secondary: #575049;
-  --ink-muted: #7a7167;
-  --ink-on-dark: #f5efe6;
-  --ink-on-dark-muted: #b8aea2;
+  --ink-primary: var(--ink);
+  --ink-secondary: var(--coffee);
+  --ink-muted: var(--mocha);
+  --ink-on-dark: var(--cream);
+  --ink-on-dark-muted: var(--ash);
 
-  /* Heritage Accents */
-  --accent-bronze: #9e6b2b;
-  --accent-bronze-hover: #82561f;
-  --accent-gold: #c89b54;
-  --accent-jade: #2e5a4b;
-  --accent-vermilion: #9e3b2b;
+  /* Accents */
+  --accent-bronze: var(--coffee);
+  --accent-bronze-hover: var(--mocha);
+  --accent-gold: var(--tangerine);
+  --accent-jade: var(--mocha);
+  --accent-vermilion: var(--mocha);
 
   /* Hairlines & Elevation */
-  --border-hairline: rgba(28, 25, 23, 0.12);
-  --border-strong: rgba(28, 25, 23, 0.24);
-  --border-dark-hairline: rgba(245, 239, 230, 0.14);
-  --shadow-placard: 0 12px 32px -16px rgba(23, 20, 18, 0.14);
+  --border-hairline: rgba(61, 40, 0, 0.22);
+  --border-strong: var(--ink);
+  --border-dark-hairline: rgba(251, 245, 231, 0.22);
+  --shadow-placard: 0 12px 32px -16px rgba(61, 40, 0, 0.14);
 
   /* Typography */
-  --font-serif: 'Cormorant Garamond', 'Noto Serif', Georgia, serif;
-  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: var(--font-display);
+  --font-sans: var(--font-body);
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Layout & Spacing */
   --container-max: 1240px;
@@ -60,7 +71,8 @@ html {
 
 body {
   margin: 0;
-  line-height: 1.65;
+  line-height: 1.55;
+  letter-spacing: -0.015em;
   overflow-x: hidden;
 }
 
@@ -105,9 +117,9 @@ button {
 }
 
 .serif-heading {
-  font-family: var(--font-serif);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.045em;
   margin: 0;
 }
 

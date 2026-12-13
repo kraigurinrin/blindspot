@@ -26,7 +26,7 @@ class SiteFooter extends StatelessWidget {
               const Text(
                 'BLINDSPOT',
                 style: TextStyle(
-                  fontFamily: 'Georgia',
+                  fontFamily: BlindspotTheme.fontDisplay,
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.4,

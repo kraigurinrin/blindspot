@@ -50,7 +50,7 @@ class CategoriesRegionsSection extends StatelessWidget {
                     ? 'Khám phá theo Hệ loại & Vùng văn hóa'
                     : 'Explore by Instrument Family & Region',
                 style: TextStyle(
-                  fontFamily: 'Georgia',
+                  fontFamily: BlindspotTheme.fontDisplay,
                   fontSize: width >= 960 ? 38 : 28,
                   fontWeight: FontWeight.w600,
                   color: BlindspotColors.inkPrimary,
@@ -186,7 +186,7 @@ class _TaxonomyCard extends StatelessWidget {
           Text(
             locale == AppLocale.vi ? family.viName : family.enName,
             style: const TextStyle(
-              fontFamily: 'Georgia',
+              fontFamily: BlindspotTheme.fontDisplay,
               fontSize: 21,
               fontWeight: FontWeight.w600,
               color: BlindspotColors.inkPrimary,
@@ -238,7 +238,7 @@ class _RegionCard extends StatelessWidget {
           Text(
             region.name.resolve(locale),
             style: const TextStyle(
-              fontFamily: 'Georgia',
+              fontFamily: BlindspotTheme.fontDisplay,
               fontSize: 20,
               fontWeight: FontWeight.w600,
               color: BlindspotColors.inkPrimary,

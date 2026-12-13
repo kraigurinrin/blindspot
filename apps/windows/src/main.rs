@@ -2,8 +2,8 @@ use std::rc::Rc;
 
 use blindspot_core::Language;
 use blindspot_instruments::{
-    homepage::canonical_homepage_data, InstrumentRepository, ProvenanceStatus,
-    SampleInstrumentRepository,
+    ethnic_54::all_54_ethnic_groups, homepage::canonical_homepage_data, InstrumentRepository,
+    ProvenanceStatus, SampleInstrumentRepository,
 };
 use slint::{ModelRc, SharedString, VecModel};
 
@@ -31,12 +31,70 @@ fn build_cards(lang: Language) -> Result<Vec<InstrumentCardData>, String> {
             name: SharedString::from(item.name.resolve(lang)),
             english_subtitle: SharedString::from(item.english_subtitle),
             category_label: SharedString::from(item.category.label().resolve(lang)),
+            origin: SharedString::from(item.origin.resolve(lang)),
+            ethnic_group: SharedString::from(item.ethnic_group.resolve(lang)),
             region: SharedString::from(item.region.resolve(lang)),
             description: SharedString::from(item.description.resolve(lang)),
+            introduction: SharedString::from(item.introduction.resolve(lang)),
             acoustic_highlight: SharedString::from(item.acoustic_highlight.resolve(lang)),
             provenance_label: SharedString::from(provenance_label(item.provenance, lang)),
         })
         .collect())
+}
+
+fn region_display(code: &str) -> &'static str {
+    match code {
+        "tay-bac" => "Tây Bắc",
+        "dong-bac" => "Đông Bắc",
+        "dong-bang-bac-bo" => "Đồng bằng Bắc Bộ",
+        "bac-trung-bo" => "Bắc Trung Bộ",
+        "nam-trung-bo" => "Duyên hải Nam Trung Bộ",
+        "tay-nguyen" => "Tây Nguyên",
+        "dong-nam-bo" => "Đông Nam Bộ",
+        "dong-bang-scl" => "Đồng bằng Sông Cửu Long",
+        _ => "Việt Nam",
+    }
+}
+
+fn build_ethnic_rows(region_filter: &str) -> Vec<EthnicRowData> {
+    all_54_ethnic_groups()
+        .into_iter()
+        .filter(|g| region_filter == "all" || g.region_id == region_filter)
+        .map(|g| EthnicRowData {
+            index_label: SharedString::from(format!("#{:02}", g.index)),
+            name: SharedString::from(g.name),
+            primary_instrument: SharedString::from(g.primary_instrument),
+            notes: SharedString::from(g.notes),
+            region_label: SharedString::from(region_display(g.region_id)),
+            facets: SharedString::from(format!(
+                "{} · {} · {} · {}",
+                g.family, g.material, g.mood, g.context
+            )),
+        })
+        .collect()
+}
+
+fn apply_ethnic_filter(window: &BlindspotHomeWindow, region_filter: &str) {
+    let rows = build_ethnic_rows(region_filter);
+    window.set_selected_ethnic_region(SharedString::from(region_filter));
+    window.set_ethnic_count(rows.len() as i32);
+    window.set_ethnic_groups(ModelRc::from(Rc::new(VecModel::from(rows))));
+}
+
+fn apply_selected_instrument(window: &BlindspotHomeWindow, lang: Language, id: &str) {
+    let repo = SampleInstrumentRepository::new();
+    let item = repo
+        .find_by_id(id)
+        .or_else(|_| repo.find_by_id("dan-bau"));
+    if let Ok(item) = item {
+        window.set_selected_instrument_id(SharedString::from(item.id.as_str()));
+        window.set_selected_instrument_name(SharedString::from(item.name.resolve(lang)));
+        window.set_selected_instrument_subtitle(SharedString::from(item.english_subtitle.as_str()));
+        window.set_selected_instrument_origin(SharedString::from(item.origin.resolve(lang)));
+        window.set_selected_instrument_ethnic(SharedString::from(item.ethnic_group.resolve(lang)));
+        window.set_selected_instrument_region(SharedString::from(item.region.resolve(lang)));
+        window.set_selected_instrument_intro(SharedString::from(item.introduction.resolve(lang)));
+    }
 }
 
 fn apply_scale(window: &BlindspotHomeWindow, lang: Language, scale_id: &str) {
@@ -152,6 +210,25 @@ fn apply_state(window: &BlindspotHomeWindow, lang: Language) {
         Ok(cards) => {
             window.set_error_message(SharedString::from(""));
             window.set_instruments(ModelRc::from(Rc::new(VecModel::from(cards))));
+            let current_selected = window.get_selected_instrument_id();
+            apply_selected_instrument(
+                window,
+                lang,
+                if current_selected.is_empty() {
+                    "dan-bau"
+                } else {
+                    current_selected.as_str()
+                },
+            );
+            let current_region = window.get_selected_ethnic_region();
+            apply_ethnic_filter(
+                window,
+                if current_region.is_empty() {
+                    "all"
+                } else {
+                    current_region.as_str()
+                },
+            );
         }
         Err(err) => {
             window.set_error_message(SharedString::from(err));
@@ -183,21 +260,7 @@ fn main() -> Result<(), slint::PlatformError> {
     window.on_select_instrument(move |id| {
         if let Some(win) = weak_select.upgrade() {
             let lang = Language::from_code(win.get_current_lang().as_str()).unwrap_or(Language::Vi);
-            let repo = SampleInstrumentRepository::new();
-            if let Ok(item) = repo.find_by_id(id.as_str()) {
-                let msg = match lang {
-                    Language::Vi => format!(
-                        "Đã chọn: {} ({}) — Trang chi tiết Bảo tàng Số sẽ mở ở giai đoạn tiếp theo.",
-                        item.name.vi, item.catalog_code
-                    ),
-                    Language::En => format!(
-                        "Selected: {} ({}) — Full Digital Museum detail page arrives in the next phase.",
-                        item.name.en, item.catalog_code
-                    ),
-                };
-                win.set_selected_instrument_summary(SharedString::from(msg));
-            }
-            win.set_selected_instrument_id(id);
+            apply_selected_instrument(&win, lang, id.as_str());
         }
     });
 
@@ -206,6 +269,13 @@ fn main() -> Result<(), slint::PlatformError> {
         if let Some(win) = weak_scale.upgrade() {
             let lang = Language::from_code(win.get_current_lang().as_str()).unwrap_or(Language::Vi);
             apply_scale(&win, lang, scale_id.as_str());
+        }
+    });
+
+    let weak_eth = window.as_weak();
+    window.on_filter_ethnic_region(move |region| {
+        if let Some(win) = weak_eth.upgrade() {
+            apply_ethnic_filter(&win, region.as_str());
         }
     });
 
@@ -228,9 +298,11 @@ mod tests {
     fn builds_canonical_bilingual_cards_and_sections() {
         let vi_cards = build_cards(Language::Vi).expect("VI cards should load");
         let en_cards = build_cards(Language::En).expect("EN cards should load");
-        assert_eq!(vi_cards.len(), 4);
-        assert_eq!(en_cards.len(), 4);
+        assert_eq!(vi_cards.len(), 6);
+        assert_eq!(en_cards.len(), 6);
         assert_eq!(vi_cards[0].id.as_str(), "dan-bau");
+        assert_eq!(vi_cards[5].id.as_str(), "dan-trung");
+        assert!(!vi_cards[0].introduction.is_empty());
         assert_eq!(vi_cards[0].category_label.as_str(), "Bộ Dây");
         assert_eq!(en_cards[0].category_label.as_str(), "Chordophones");
 
@@ -240,5 +312,7 @@ mod tests {
         assert_eq!(home.scales.len(), 3);
         assert_eq!(home.ai_steps.len(), 3);
         assert_eq!(home.heritage_pillars.len(), 3);
+        assert_eq!(build_ethnic_rows("all").len(), 54);
+        assert!(!build_ethnic_rows("tay-nguyen").is_empty());
     }
 }

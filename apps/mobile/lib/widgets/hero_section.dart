@@ -86,7 +86,7 @@ class _HeroCopy extends StatelessWidget {
         Text(
           heroTitle.resolve(locale),
           style: TextStyle(
-            fontFamily: 'Georgia',
+            fontFamily: BlindspotTheme.fontDisplay,
             fontSize: headlineSize,
             height: 1.1,
             fontWeight: FontWeight.w600,

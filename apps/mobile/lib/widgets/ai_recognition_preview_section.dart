@@ -217,7 +217,7 @@ class _AiCopy extends StatelessWidget {
               ? 'Nghe một giai điệu, tìm lại tên gọi và cội nguồn'
               : 'Hear a sound, trace it back to its instrument and heritage',
           style: const TextStyle(
-            fontFamily: 'Georgia',
+            fontFamily: BlindspotTheme.fontDisplay,
             fontSize: 34,
             height: 1.15,
             fontWeight: FontWeight.w600,

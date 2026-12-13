@@ -26,28 +26,28 @@
       <svg viewBox="0 0 420 420" class="emblem-svg" role="img" aria-hidden="true">
           <defs>
             <radialGradient id="bronzeGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#C89B54" stop-opacity="0.22" />
-              <stop offset="100%" stop-color="#171412" stop-opacity="0" />
+              <stop offset="0%" stop-color="#FF7B02" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#3D2800" stop-opacity="0" />
             </radialGradient>
           </defs>
-          <rect width="420" height="420" fill="#171412" />
+          <rect width="420" height="420" fill="#3D2800" />
           <circle cx="210" cy="210" r="190" fill="url(#bronzeGlow)" />
 
           <!-- Đông Sơn inspired concentric rings -->
-          <circle cx="210" cy="210" r="165" fill="none" stroke="#C89B54" stroke-opacity="0.28" stroke-width="1" />
-          <circle cx="210" cy="210" r="132" fill="none" stroke="#C89B54" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="4 6" />
-          <circle cx="210" cy="210" r="96" fill="none" stroke="#F5EFE6" stroke-opacity="0.2" stroke-width="1" />
-          <circle cx="210" cy="210" r="56" fill="none" stroke="#C89B54" stroke-opacity="0.6" stroke-width="1.2" />
+          <circle cx="210" cy="210" r="165" fill="none" stroke="#FF7B02" stroke-opacity="0.32" stroke-width="1" />
+          <circle cx="210" cy="210" r="132" fill="none" stroke="#FF7B02" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="4 6" />
+          <circle cx="210" cy="210" r="96" fill="none" stroke="#FBF5E7" stroke-opacity="0.24" stroke-width="1" />
+          <circle cx="210" cy="210" r="56" fill="none" stroke="#FF7B02" stroke-opacity="0.65" stroke-width="1.2" />
 
           <!-- Harmonic curves inspired by Đàn Bầu monochord -->
-          <path d="M 45 210 Q 127 125, 210 210 T 375 210" fill="none" stroke="#F5EFE6" stroke-width="1.6" stroke-opacity="0.85" />
-          <path d="M 45 210 Q 127 295, 210 210 T 375 210" fill="none" stroke="#C89B54" stroke-width="1.2" stroke-opacity="0.7" />
-          <line x1="45" y1="210" x2="375" y2="210" stroke="#F5EFE6" stroke-opacity="0.25" stroke-width="1" />
+          <path d="M 45 210 Q 127 125, 210 210 T 375 210" fill="none" stroke="#FBF5E7" stroke-width="1.6" stroke-opacity="0.9" />
+          <path d="M 45 210 Q 127 295, 210 210 T 375 210" fill="none" stroke="#FF7B02" stroke-width="1.3" stroke-opacity="0.8" />
+          <line x1="45" y1="210" x2="375" y2="210" stroke="#FBF5E7" stroke-opacity="0.28" stroke-width="1" />
 
           <!-- Nodal harmonic points -->
-          <circle cx="210" cy="210" r="5" fill="#C89B54" />
-          <circle cx="127" cy="210" r="3" fill="#F5EFE6" />
-          <circle cx="293" cy="210" r="3" fill="#F5EFE6" />
+          <circle cx="210" cy="210" r="5" fill="#FF7B02" />
+          <circle cx="127" cy="210" r="3" fill="#FBF5E7" />
+          <circle cx="293" cy="210" r="3" fill="#FBF5E7" />
         </svg>
       <figcaption class="visual-caption">
         <span>{ $locale === 'vi' ? 'Đồ họa minh họa · Họa tiết Trống đồng & Bồi âm Đàn Bầu' : 'Illustrative Emblem · Bronze Drum & Monochord Harmonics' }</span>
@@ -70,8 +70,9 @@
   }
 
   .hero-title {
-    font-size: clamp(2.35rem, 4.6vw, 4.1rem);
-    line-height: 1.08;
+    font-size: clamp(2.45rem, 4.8vw, 4.15rem);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
     margin-top: 0.75rem;
     color: var(--ink-primary);
   }

@@ -124,7 +124,7 @@ class _LabCopy extends StatelessWidget {
               ? 'Âm học truyền thống vượt ra ngoài hệ bình quân 12 cung'
               : 'Traditional Acoustics Beyond 12-Tone Equal Temperament',
           style: const TextStyle(
-            fontFamily: 'Georgia',
+            fontFamily: BlindspotTheme.fontDisplay,
             fontSize: 34,
             height: 1.15,
             fontWeight: FontWeight.w600,

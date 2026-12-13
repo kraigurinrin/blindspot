@@ -69,7 +69,7 @@ class HeritageMissionSection extends StatelessWidget {
                     ? 'Tôn trọng sự thật lịch sử, nghệ nhân và bản địa'
                     : 'Grounded in Verified Sources, Artisans, and Local Access',
                 style: TextStyle(
-                  fontFamily: 'Georgia',
+                  fontFamily: BlindspotTheme.fontDisplay,
                   fontSize: width >= 960 ? 38 : 28,
                   fontWeight: FontWeight.w600,
                   color: BlindspotColors.inkPrimary,
@@ -100,7 +100,7 @@ class HeritageMissionSection extends StatelessWidget {
                                   Text(
                                     p.$1,
                                     style: const TextStyle(
-                                      fontFamily: 'Georgia',
+                                      fontFamily: BlindspotTheme.fontDisplay,
                                       fontSize: 20,
                                       fontWeight: FontWeight.w700,
                                       color: BlindspotColors.accentBronze,
@@ -110,7 +110,7 @@ class HeritageMissionSection extends StatelessWidget {
                                   Text(
                                     p.$2,
                                     style: const TextStyle(
-                                      fontFamily: 'Georgia',
+                                      fontFamily: BlindspotTheme.fontDisplay,
                                       fontSize: 21,
                                       fontWeight: FontWeight.w600,
                                       color: BlindspotColors.inkPrimary,

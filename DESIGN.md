@@ -29,27 +29,28 @@ All color tokens are designed for WCAG AA+ contrast in both **Gallery Light** (p
 ### Surface & Ink Tokens
 | Token | Hex | Role |
 |---|---|---|
-| `--bg-parchment` | `#F6F2EA` | Primary page background (warm rice-paper ivory) |
-| `--bg-linen` | `#EDE6D8` | Secondary section surface / subtle card elevation |
-| `--bg-paper` | `#FCF9F3` | Elevated card / modal / placard surface |
-| `--bg-lacquer` | `#171412` | Deep lacquerware dark surface (hero accents, footer, dark bands) |
-| `--bg-lacquer-elevated` | `#231E1B` | Elevated dark card / interactive dark surface |
-| `--ink-primary` | `#1C1917` | Primary body & heading ink on light surfaces |
-| `--ink-secondary` | `#575049` | Supporting descriptions, metadata labels |
-| `--ink-muted` | `#7A7167` | Captions, attribution notes, subtle dividers |
-| `--ink-on-dark` | `#F5EFE6` | Primary text on lacquer dark surfaces |
-| `--ink-on-dark-muted` | `#B8AEA2` | Secondary text on lacquer dark surfaces |
+| `--cream` / `--bg-parchment` | `#FBF5E7` | Primary page background (warm cream) |
+| `--bg-linen` | `#F3EBD8` | Secondary section surface / subtle card elevation |
+| `--bg-paper` | `#FFFDF8` | Elevated card / modal / placard surface |
+| `--coffee` / `--bg-lacquer` | `#3D2800` | Deep coffee-espresso dark surface (hero emblem, footer, dark bands) |
+| `--mocha` / `--bg-lacquer-elevated` | `#604106` | Elevated dark card / interactive dark surface |
+| `--ink` / `--ink-primary` | `#000000` | Primary body & heading ink on light surfaces |
+| `--ink-secondary` | `#3D2800` | Coffee editorial headings, supporting descriptions |
+| `--ink-muted` | `#604106` | Mocha captions, metadata labels, attribution notes |
+| `--ink-on-dark` | `#FBF5E7` | Cream primary text on coffee dark surfaces |
+| `--ash` / `--ink-on-dark-muted` | `#C4C4C4` | Secondary muted text on coffee dark surfaces |
 
-### Heritage Accent Tokens
+### Accent Tokens
 | Token | Hex | Role |
 |---|---|---|
-| `--accent-bronze` | `#9E6B2B` | Primary CTA, active states, bronze-drum motif |
-| `--accent-bronze-hover` | `#82561F` | Hover/pressed state for bronze CTA |
-| `--accent-gold` | `#C89B54` | Subtle highlights on dark lacquer surfaces |
-| `--accent-jade` | `#2E5A4B` | Cultural verification badge, Music Lab acoustic accent |
-| `--accent-vermilion` | `#9E3B2B` | Traditional lacquer red for heritage seals & alerts |
-| `--border-hairline` | `rgba(28, 25, 23, 0.12)` | Museum grid dividers & card hairlines |
-| `--border-dark-hairline` | `rgba(245, 239, 230, 0.14)` | Hairlines on lacquer dark surfaces |
+| `--accent-bronze` (`--coffee`) | `#3D2800` | Primary CTA, active states, editorial emphasis |
+| `--accent-bronze-hover` (`--mocha`) | `#604106` | Hover/pressed state for coffee CTA |
+| `--tangerine` / `--accent-gold` | `#FF7B02` | High-contrast highlights & progress bars on dark coffee surfaces |
+| `--cobalt` | `#1673FF` | Reference cobalt highlight token |
+| `--accent-jade` / `--accent-vermilion` | `#604106` | Harmonized mocha classification & status badges on cream surfaces |
+| `--border-hairline` | `rgba(61, 40, 0, 0.22)` | Crisp editorial grid dividers & card hairlines |
+| `--border-strong` | `#000000` | Strong ink hairlines & button outlines |
+| `--border-dark-hairline` | `rgba(251, 245, 231, 0.22)` | Hairlines on coffee dark surfaces |
 
 ---
 
@@ -57,13 +58,13 @@ All color tokens are designed for WCAG AA+ contrast in both **Gallery Light** (p
 
 Typography must handle **Vietnamese diacritics** (`ă, â, đ, ê, ô, ơ, ư` and all tone marks) cleanly without fallback glyph jitter.
 
-- **Display / Editorial Serif:** `'Cormorant Garamond', 'Noto Serif', Georgia, serif`
+- **Display / Headings Sans-Serif:** `'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif`
   - Used for museum titles, hero headlines, and instrument Vietnamese/English headings.
-  - Weight: `500`, `600`, `700`; tight editorial tracking (`-0.02em` on large display).
-- **UI & Body Sans-Serif:** `'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif`
-  - Purpose-built for Vietnamese diacritics; crisp at small metadata sizes.
-  - Weight: `400`, `500`, `600`.
-- **Technical / Acoustic Monospace:** `'JetBrains Mono', ui-monospace, SFMono-Regular, monospace`
+  - Weight: `400`, `500`, `600`, `700`; tight geometric tracking (`-0.045em` to `-0.05em` on large display, line-height `0.98`–`1.1`).
+- **UI & Body Sans-Serif:** `'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif`
+  - Clean Vietnamese diacritics and high legibility at small metadata sizes.
+  - Weight: `400`, `500`, `600`, `700`; subtle `-0.015em` tracking.
+- **Technical / Acoustic Monospace:** `'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`
   - Used for frequency readouts (`Hz`), tuning intervals, classification IDs, and museum catalog codes.
 
 ### Type Scale (Fluid / Responsive)

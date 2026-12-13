@@ -49,7 +49,7 @@ class BlindspotAppBar extends StatelessWidget {
                           const Text(
                             'BLINDSPOT',
                             style: TextStyle(
-                              fontFamily: 'Georgia',
+                              fontFamily: BlindspotTheme.fontDisplay,
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 1.4,

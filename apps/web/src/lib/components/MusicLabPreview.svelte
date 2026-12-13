@@ -223,7 +223,7 @@
 
   .bar-track {
     height: 6px;
-    background-color: rgba(245, 239, 230, 0.1);
+    background-color: rgba(251, 245, 231, 0.14);
     border-radius: var(--radius-pill);
     overflow: hidden;
   }

@@ -6,6 +6,7 @@ import '../theme/blindspot_theme.dart';
 import '../widgets/ai_recognition_preview_section.dart';
 import '../widgets/blindspot_app_bar.dart';
 import '../widgets/categories_regions_section.dart';
+import '../widgets/ethnic_library_section.dart';
 import '../widgets/featured_instruments_section.dart';
 import '../widgets/heritage_mission_section.dart';
 import '../widgets/hero_section.dart';
@@ -171,6 +172,7 @@ class _HomePageState extends State<HomePage> {
                         onRetry: _loadFromRustCore,
                       ),
                     ),
+                    EthnicLibrarySection(locale: _locale),
                     KeyedSubtree(
                       key: _regionsKey,
                       child: CategoriesRegionsSection(

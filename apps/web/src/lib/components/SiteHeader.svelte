@@ -92,7 +92,7 @@
     position: sticky;
     top: 0;
     z-index: 40;
-    background-color: rgba(246, 242, 234, 0.94);
+    background-color: rgba(251, 245, 231, 0.94);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border-hairline);
   }
@@ -123,10 +123,10 @@
   }
 
   .brand-name {
-    font-family: var(--font-serif);
-    font-size: 1.2rem;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: -0.02em;
     color: var(--ink-primary);
   }
 
@@ -139,11 +139,11 @@
   .desktop-nav {
     display: none;
     align-items: center;
-    gap: 1.75rem;
+    gap: 1.15rem;
   }
 
   .nav-link {
-    font-size: 0.875rem;
+    font-size: 0.82rem;
     font-weight: 500;
     color: var(--ink-secondary);
     transition: color 0.18s var(--ease-editorial);
@@ -232,7 +232,7 @@
     border-bottom: none;
   }
 
-  @media (min-width: 960px) {
+  @media (min-width: 1080px) {
     .desktop-nav {
       display: flex;
     }

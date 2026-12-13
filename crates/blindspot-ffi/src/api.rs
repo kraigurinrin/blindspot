@@ -289,7 +289,7 @@ mod tests {
         assert_eq!(langs.len(), 2);
 
         let instruments = get_instruments().expect("get_instruments should succeed");
-        assert_eq!(instruments.len(), 4);
+        assert_eq!(instruments.len(), 6);
 
         let dan_bau = get_instrument_by_id("dan-bau".to_string()).expect("dan-bau should exist");
         assert_eq!(dan_bau.catalog_code, "BS-CHORD-01");
