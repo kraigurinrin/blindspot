@@ -1,0 +1,130 @@
+.rust_changes: &rust_changes
+  - crates/**/*
+  - apps/windows/**/*
+  - Cargo.toml
+  - Cargo.lock
+  - rust-toolchain*
+  - .gitlab-ci.yml
+  - .gitlab/ci/build.yml
+
+.mobile_changes: &mobile_changes
+  - apps/mobile/**/*
+  - crates/**/*
+  - Cargo.toml
+  - Cargo.lock
+  - rust-toolchain*
+  - .gitlab-ci.yml
+  - .gitlab/ci/build.yml
+
+.windows_changes: &windows_changes
+  - apps/windows/**/*
+  - crates/**/*
+  - Cargo.toml
+  - Cargo.lock
+  - rust-toolchain*
+  - .gitlab-ci.yml
+  - .gitlab/ci/build.yml
+
+.web_changes: &web_changes
+  - apps/web/**/*
+  - .gitlab-ci.yml
+  - .gitlab/ci/build.yml
+
+rust_core:
+  stage: build
+  image: rust:1-bookworm
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends pkg-config libfontconfig1-dev
+    - rustup component add rustfmt
+  script:
+    - cargo fmt --check
+    - cargo check --workspace
+    - cargo test --workspace
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes: *rust_changes
+
+build_web:
+  stage: build
+  image: node:24-bookworm
+  script:
+    - cd apps/web
+    - npm ci
+    - npm run check
+    - npm run build
+    - VERSION=$(node -p "require('./package.json').version")
+    - SHA=$(echo "$CI_COMMIT_SHORT_SHA")
+    - mkdir -p "$CI_PROJECT_DIR/dist"
+    - (cd .svelte-kit/output && zip -r "$CI_PROJECT_DIR/dist/blindspot-web-${VERSION}-${SHA}.zip" .)
+  artifacts:
+    name: "blindspot-web-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - dist/blindspot-web-*.zip
+    expire_in: 14 days
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes: *web_changes
+
+build_android:
+  stage: build
+  image: ghcr.io/cirruslabs/flutter:stable
+  script:
+    - cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o apps/mobile/android/app/src/main/jniLibs build -p blindspot-ffi --release
+    - cd apps/mobile
+    - flutter pub get
+    - flutter build apk --release
+    - mkdir -p "$CI_PROJECT_DIR/dist"
+    - cp build/app/outputs/flutter-apk/app-release.apk "$CI_PROJECT_DIR/dist/blindspot-android-${CI_COMMIT_SHORT_SHA}.apk"
+  artifacts:
+    name: "blindspot-android-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - dist/blindspot-android-*.apk
+    expire_in: 14 days
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes: *mobile_changes
+
+build_ios:
+  stage: build
+  tags:
+    - macos
+  script:
+    - cargo build -p blindspot-ffi --target aarch64-apple-ios --release
+    - cd apps/mobile
+    - flutter pub get
+    - flutter build ios --release --no-codesign
+  artifacts:
+    name: "blindspot-ios-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - apps/mobile/build/ios/iphoneos/Runner.app
+    expire_in: 14 days
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes: *mobile_changes
+
+build_windows:
+  stage: build
+  tags:
+    - windows
+  script:
+    - cargo build -p blindspot-windows --release
+    - New-Item -ItemType Directory -Force -Path dist | Out-Null
+    - Copy-Item "target/release/blindspot-windows.exe" -Destination "dist/"
+  artifacts:
+    name: "blindspot-windows-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - dist/blindspot-windows.exe
+    expire_in: 14 days
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      changes: *windows_changes
