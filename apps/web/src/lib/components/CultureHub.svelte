@@ -59,13 +59,18 @@
           layer: 'solo'
         }),
       {
+        sampleId: track.id,
         modernBeat: remixMode === 'modern',
         bpm: track.bpm,
         onEnded: () => {
           playingWave = false;
+          if (activeTrackId === track.id) {
+            playerNote = '';
+          }
         }
       }
     );
+    if (mode === 'cancelled') return;
     playerNote =
       mode === 'asset'
         ? $locale === 'vi'

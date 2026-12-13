@@ -142,8 +142,8 @@
   async function sharePassport() {
     const text =
       $locale === 'vi'
-        ? `Hộ chiếu Văn hóa Blindspot của tôi: ${unlockedCount}/${PASSPORT_BADGES.length} huy hiệu · ${$passport.visitedRegions.length}/8 vùng âm thanh Việt Nam · Điểm Quiz cao nhất: ${$passport.quizBestScore}!`
-        : `My Blindspot Cultural Passport: ${unlockedCount}/${PASSPORT_BADGES.length} badges · ${$passport.visitedRegions.length}/8 Vietnam sound regions · Best Quiz Score: ${$passport.quizBestScore}!`;
+        ? `Hộ chiếu Văn hóa Resonance của tôi: ${unlockedCount}/${PASSPORT_BADGES.length} huy hiệu · ${$passport.visitedRegions.length}/8 vùng âm thanh Việt Nam · Điểm Quiz cao nhất: ${$passport.quizBestScore}!`
+        : `My Resonance Cultural Passport: ${unlockedCount}/${PASSPORT_BADGES.length} badges · ${$passport.visitedRegions.length}/8 Vietnam sound regions · Best Quiz Score: ${$passport.quizBestScore}!`;
     try {
       await navigator.clipboard.writeText(text);
       copyMessage = $locale === 'vi' ? 'Đã sao chép Hộ chiếu Văn hóa để chia sẻ!' : 'Copied Cultural Passport to clipboard!';

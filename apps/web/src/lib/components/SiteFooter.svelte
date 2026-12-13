@@ -7,7 +7,7 @@
 <footer class="site-footer">
   <div class="container footer-grid">
     <div class="footer-brand">
-      <p class="footer-wordmark">BLINDSPOT</p>
+      <p class="footer-wordmark">Resonance</p>
       <p class="footer-tagline">
         {$locale === 'vi'
           ? 'Nền tảng bảo tồn số và nghiên cứu âm học nhạc cụ truyền thống Việt Nam.'

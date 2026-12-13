@@ -11,7 +11,7 @@
   - `F-11` Culture Hub & Cultural Passport (`CultureHub.svelte` / `passport.ts`)
   - `F-12` Creator Studio & Remix (`CreativeStudio.svelte`)
   - `F-13` Learning Arcade & Quiz (`LearningArcade.svelte`)
-  - Web Audio synthesizer & `.wav`/`.mp3` stem playback
+  - Web Audio synthesizer & `.wav`/`.mp3` stem playback (Web enforces a global single-sample playback limit via `SamplePlaybackCoordinator`, while keeping Virtual Studio `CreativeStudio.svelte` multi-track playback isolated)
 - **Blocked by Environment / Engine Limitations:**
   - Interactive Draco GLB 3D mesh rendering on Mobile & Windows (assets are bundled and validated; rendering requires WebGL/Filament or native 3D viewport).
   - Android APK, iOS IPA, and Windows `.exe` binary compilation (requires Android NDK, macOS/Xcode, and Windows MSVC).

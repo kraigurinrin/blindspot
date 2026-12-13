@@ -15,5 +15,6 @@
 | `F-09` | **Cultural Heritage Mission** | `HeritageMission.svelte` | `HeritageMissionSection` | `home.slint` | `canonical_homepage_data()` | **COMPLETE** | 3 preservation pillars (`I`, `II`, `III`) |
 | `F-10` | **Wooden Sound Map** | `SoundMap.svelte` (`vietnamMap.ts`) | `SoundMapSection` (`sound_map_section.dart`) | `home.slint` + `main.rs` | `sound_map.rs` (8 regions, 63 provinces) | **PARTIAL** | Interactive 63-province / 8-region map, search, ethnic links, and soundscape/instrument metadata ported offline; Web Audio synth playback remains Web-only |
 | `F-11` | **Culture Hub & Passport** | `CultureHub.svelte` (`passport.ts`) | — | — | — | **MISSING** | Web-only (`CultureHub` + localStorage passport) |
-| `F-12` | **Creator Studio & Remix** | `CreativeStudio.svelte` | — | — | — | **MISSING** | Web-only (Web Audio API sequencer & sample packs) |
-| `F-13` | **Learning Arcade & Quiz** | `LearningArcade.svelte` | — | — | — | **MISSING** | Web-only (listening quiz & score tracking) |
+| `F-12` | **Creator Studio & Remix** | `CreativeStudio.svelte` | — | — | — | **MISSING** | Web-only (Web Audio API sequencer & sample packs; explicitly excluded from global single-sample playback limit) |
+| `F-13` | **Learning Arcade & Quiz** | `LearningArcade.svelte` | — | — | — | **MISSING** | Web-only (listening quiz & score tracking; uses `SamplePlaybackCoordinator`) |
+| `F-14` | **Global Single Sample Playback Limit** | `SamplePlaybackCoordinator` (`sampleCoordinator.ts` + `synth.ts`) | — (no audio engine) | — (no audio engine) | — | **NOT_APPLICABLE** | Enforces at most 1 active sample (`playAssetOrSynth`, `playInstrumentPhrase`, hotspot previews) on Web; Virtual Studio (`F-12`) isolated; Mobile/Windows have no audio engine yet |

@@ -62,8 +62,8 @@ export const HERO_COPY = {
     en: 'Preserve and explore the living acoustics of Vietnamese traditional instruments.'
   },
   subtitle: {
-    vi: 'Blindspot kết hợp tư liệu bảo tàng chuẩn xác, mô hình 3D tương tác và phân tích âm học phi-12-TET để lưu giữ di sản âm nhạc truyền thống trên đa nền tảng.',
-    en: 'Blindspot unites verified cultural documentation, interactive 3D preservation, and non-12-TET acoustic exploration across Web, mobile, and desktop.'
+    vi: 'Resonance kết hợp tư liệu bảo tàng chuẩn xác, mô hình 3D tương tác và phân tích âm học phi-12-TET để lưu giữ di sản âm nhạc truyền thống trên đa nền tảng.',
+    en: 'Resonance unites verified cultural documentation, interactive 3D preservation, and non-12-TET acoustic exploration across Web, mobile, and desktop.'
   },
   primaryCta: {
     vi: 'Khám phá Bảo tàng',

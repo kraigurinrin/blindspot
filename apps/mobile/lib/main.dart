@@ -10,10 +10,18 @@ Future<void> main() async {
   String? initError;
   try {
     await FrbBlindspotGateway.initialize();
-  } catch (err) {
-    initError = err.toString();
+  } catch (err, st) {
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: err,
+        stack: st,
+        library: 'blindspot_mobile',
+        context: ErrorDescription('during Flutter-Rust Bridge initialization'),
+      ),
+    );
+    initError = '$err\n$st';
   }
-  final store = LocalFilePreferencesStore();
+  final store = createDefaultPreferencesStore();
   final initialPreferences = await store.load();
   runApp(
     BlindspotApp(

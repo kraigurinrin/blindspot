@@ -181,7 +181,7 @@ export component BlindspotHomeWindow inherits Window {
                         border-radius: 15px;
                         border-width: 1.5px;
                         border-color: root.c-ink-secondary;
-                        background: #3D2800;
+                        background: root.c-bg-lacquer;
                     }
 
                     VerticalLayout {
@@ -352,7 +352,7 @@ export component BlindspotHomeWindow inherits Window {
 
                                 Rectangle {
                                     height: 210px;
-                                    background: #3D2800;
+                                    background: root.c-bg-lacquer;
                                     border-radius: 2px;
 
                                     Rectangle {
@@ -463,9 +463,9 @@ export component BlindspotHomeWindow inherits Window {
                         }
 
                         for item in root.instruments : Rectangle {
-                            background: root.selected-instrument-id == item.id ? #F3EBD8 : #FFFDF8;
+                            background: root.selected-instrument-id == item.id ? root.c-bg-linen : root.c-bg-paper;
                             border-width: 1px;
-                            border-color: root.selected-instrument-id == item.id ? #3D2800 : #3D280038;
+                            border-color: root.selected-instrument-id == item.id ? root.c-accent-bronze : root.c-border-hairline;
                             border-radius: 4px;
 
                             TouchArea {
@@ -836,7 +836,7 @@ export component BlindspotHomeWindow inherits Window {
 
                 // 5. Music Lab Preview (Lacquer Dark Band)
                 Rectangle {
-                    background: #3D2800;
+                    background: root.c-bg-lacquer;
                     border-width: 1px;
                     border-color: #FBF5E738;
 
@@ -866,7 +866,7 @@ export component BlindspotHomeWindow inherits Window {
                         }
 
                         Rectangle {
-                            background: #604106;
+                            background: root.c-bg-lacquer-elevated;
                             border-width: 1px;
                             border-color: #FBF5E738;
                             border-radius: 4px;
@@ -1029,7 +1029,7 @@ export component BlindspotHomeWindow inherits Window {
 
                 // 8. Canonical Footer (Lacquer Dark)
                 Rectangle {
-                    background: #3D2800;
+                    background: root.c-bg-lacquer;
                     VerticalBox {
                         padding: 32px;
                         spacing: 8px;

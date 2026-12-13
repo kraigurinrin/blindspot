@@ -1,9 +1,13 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import '../l10n/homepage_data.dart';
 import '../src/rust/api.dart' as rust_api;
 import '../src/rust/frb_generated.dart';
 
 /// Abstraction decoupling Flutter UI widgets from generated FRB internals.
 abstract class BlindspotCoreGateway {
+  Future<void> ensureReady() async {}
   Future<rust_api.FfiAppInfo> fetchAppInfo();
   Future<List<rust_api.FfiLanguageOption>> fetchSupportedLanguages();
   Future<rust_api.FfiHomepageData> fetchHomepageData();
@@ -14,33 +18,80 @@ abstract class BlindspotCoreGateway {
 
 /// Production gateway calling the generated Flutter–Rust Bridge bindings.
 class FrbBlindspotGateway implements BlindspotCoreGateway {
+  static Future<void>? _inFlightInit;
+  static Future<void> Function() _initRunner = () => RustLib.init();
+  static bool Function() _isInitializedCheck = () => RustLib.instance.initialized;
+
+  static bool get isInitialized => _isInitializedCheck();
+
+  @visibleForTesting
+  static void configureForTest({
+    Future<void> Function()? initRunner,
+    bool Function()? isInitializedCheck,
+  }) {
+    _inFlightInit = null;
+    _initRunner = initRunner ?? (() => RustLib.init());
+    _isInitializedCheck = isInitializedCheck ?? (() => RustLib.instance.initialized);
+  }
+
+  /// Authoritative single-flight initialization entry point for FRB.
   static Future<void> initialize() async {
-    await RustLib.init();
+    if (_isInitializedCheck()) {
+      return;
+    }
+    final existing = _inFlightInit;
+    if (existing != null) {
+      return existing;
+    }
+
+    final future = () async {
+      try {
+        await _initRunner();
+      } finally {
+        _inFlightInit = null;
+      }
+    }();
+    _inFlightInit = future;
+    return future;
   }
 
   @override
-  Future<rust_api.FfiAppInfo> fetchAppInfo() => rust_api.getAppInfo();
+  Future<void> ensureReady() => initialize();
 
   @override
-  Future<List<rust_api.FfiLanguageOption>> fetchSupportedLanguages() =>
-      rust_api.getSupportedLanguages();
+  Future<rust_api.FfiAppInfo> fetchAppInfo() async {
+    await ensureReady();
+    return rust_api.getAppInfo();
+  }
 
   @override
-  Future<rust_api.FfiHomepageData> fetchHomepageData() =>
-      rust_api.getHomepageData();
+  Future<List<rust_api.FfiLanguageOption>> fetchSupportedLanguages() async {
+    await ensureReady();
+    return rust_api.getSupportedLanguages();
+  }
 
   @override
-  Future<rust_api.FfiSoundMapData> fetchSoundMapData() =>
-      rust_api.getSoundMapData();
+  Future<rust_api.FfiHomepageData> fetchHomepageData() async {
+    await ensureReady();
+    return rust_api.getHomepageData();
+  }
+
+  @override
+  Future<rust_api.FfiSoundMapData> fetchSoundMapData() async {
+    await ensureReady();
+    return rust_api.getSoundMapData();
+  }
 
   @override
   Future<List<FeaturedInstrument>> fetchInstruments() async {
+    await ensureReady();
     final items = await rust_api.getInstruments();
     return items.map(_mapInstrument).toList();
   }
 
   @override
   Future<FeaturedInstrument> fetchInstrumentById(String id) async {
+    await ensureReady();
     final item = await rust_api.getInstrumentById(id: id);
     return _mapInstrument(item);
   }

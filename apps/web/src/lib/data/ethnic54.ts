@@ -39,8 +39,8 @@ export interface EthnicInstrumentRelation {
 }
 
 export const ETHNOMUSICOLOGY_NOTE = {
-  vi: 'Việt Nam không chia cứng 54 nhạc cụ theo tỷ lệ 1–1 cho 54 dân tộc. Cơ sở dữ liệu Blindspot thiết kế theo quan hệ Nhiều–Nhiều (Many-to-Many): nhiều dân tộc cùng ngữ hệ hoặc không gian văn hóa dùng chung Đàn tính, Cồng chiêng hay Khèn bè với bản sắc diễn tấu riêng.',
-  en: 'Vietnam does not map 54 exclusive instruments 1-to-1 across 54 ethnic groups. Blindspot models EthnicGroup ↔ Instrument as Many-to-Many: neighboring communities share Đàn tính, Gongs, or Khèn bè while cultivating distinct local names and styles.'
+  vi: 'Việt Nam không chia cứng 54 nhạc cụ theo tỷ lệ 1–1 cho 54 dân tộc. Cơ sở dữ liệu Resonance thiết kế theo quan hệ Nhiều–Nhiều (Many-to-Many): nhiều dân tộc cùng ngữ hệ hoặc không gian văn hóa dùng chung Đàn tính, Cồng chiêng hay Khèn bè với bản sắc diễn tấu riêng.',
+  en: 'Vietnam does not map 54 exclusive instruments 1-to-1 across 54 ethnic groups. Resonance models EthnicGroup ↔ Instrument as Many-to-Many: neighboring communities share Đàn tính, Gongs, or Khèn bè while cultivating distinct local names and styles.'
 };
 
 export const REGION_META: Record<

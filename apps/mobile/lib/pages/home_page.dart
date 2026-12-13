@@ -56,8 +56,12 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    _errorMessage = widget.initialError;
-    _loadFromRustCore();
+    if (widget.initialError != null) {
+      _isLoading = false;
+      _errorMessage = widget.initialError;
+    } else {
+      _loadFromRustCore();
+    }
   }
 
   Future<void> _loadFromRustCore() async {
@@ -67,6 +71,7 @@ class _HomePageState extends State<HomePage> {
     });
 
     try {
+      await widget.gateway.ensureReady();
       await widget.gateway.fetchAppInfo();
       await widget.gateway.fetchSupportedLanguages();
       final homeData = await widget.gateway.fetchHomepageData();
