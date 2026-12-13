@@ -29,6 +29,46 @@ export interface InstrumentAssetSlot {
   }[];
 }
 
+export interface Model3dEntry {
+  id: string;
+  label: string;
+  audioKey: SynthInstrumentKey;
+}
+
+export const MODELS_3D_CATALOG: Model3dEntry[] = [
+  { id: 'dan-bau', label: 'Đàn bầu', audioKey: 'dan-bau' },
+  { id: 'dan-tranh', label: 'Đàn tranh', audioKey: 'dan-tranh' },
+  { id: 'dan-tinh', label: 'Đàn tính', audioKey: 'dan-tinh' },
+  { id: 'khen-mong', label: 'Khèn Mông', audioKey: 'khen-mong' },
+  { id: 'cong-chieng', label: 'Cồng chiêng', audioKey: 'cong-chieng' },
+  { id: 'dan-trung', label: "Đàn T'rưng", audioKey: 'dan-trung' },
+  { id: 'sao-truc', label: 'Sáo trúc', audioKey: 'khen-mong' },
+  { id: 'dan-da', label: 'Đàn đá', audioKey: 'cong-chieng' },
+  { id: 'dan-nhi', label: 'Đàn nhị', audioKey: 'dan-bau' },
+  { id: 'dan-ty-ba', label: 'Đàn tỳ bà', audioKey: 'dan-tranh' },
+  { id: 'dan-klong-put', label: "Đàn K'lông pút", audioKey: 'dan-trung' },
+  { id: 'dan-chapi', label: 'Đàn Chapi', audioKey: 'dan-tinh' },
+  { id: 'dan-bro', label: 'Đàn Bró', audioKey: 'dan-tinh' },
+  { id: 'dan-ro-niet', label: 'Đàn Rô-niết', audioKey: 'dan-trung' },
+  { id: 'dan-ta-lu', label: 'Đàn Ta-lư', audioKey: 'dan-tinh' },
+  { id: 'dan-goong-cla', label: 'Đàn Goong Cla', audioKey: 'dan-tinh' },
+  { id: 'dan-ho-to', label: 'Đàn Hó Tơ', audioKey: 'dan-tinh' },
+  { id: 'chieng-tha', label: 'Chiêng Tha (Brâu)', audioKey: 'cong-chieng' },
+  { id: 'khen-be', label: 'Khèn bè', audioKey: 'khen-mong' },
+  { id: 'ding-nam', label: 'Đing năm', audioKey: 'khen-mong' },
+  { id: 'ding-tut', label: 'Đing-tút', audioKey: 'khen-mong' },
+  { id: 'ken-la', label: 'Kèn lá', audioKey: 'khen-mong' },
+  { id: 'ken-pi-le', label: 'Kèn Pí lè', audioKey: 'khen-mong' },
+  { id: 'sao-cuc-ke', label: 'Sáo Cúc kẹ', audioKey: 'khen-mong' },
+  { id: 'tang-bu', label: 'Tăng-bu', audioKey: 'dan-trung' },
+  { id: 'duong-tho', label: 'Đuống Thổ', audioKey: 'cong-chieng' },
+  { id: 'trong-dong-lo-lo', label: 'Trống đồng Lô Lô', audioKey: 'cong-chieng' },
+  { id: 'trong-ghi-nang', label: 'Trống Ghi-năng', audioKey: 'cong-chieng' },
+  { id: 'trong-tang-sanh', label: 'Trống tang sành', audioKey: 'cong-chieng' },
+  { id: 'trong-thanh-la', label: 'Trống & Thanh la', audioKey: 'cong-chieng' },
+  { id: 'tu-va', label: 'Tù và', audioKey: 'khen-mong' }
+];
+
 export const INSTRUMENT_ASSET_SLOTS: Record<SynthInstrumentKey, InstrumentAssetSlot> = {
   'dan-bau': {
     instrumentId: 'dan-bau',

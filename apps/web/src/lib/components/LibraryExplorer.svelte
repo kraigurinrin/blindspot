@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import { base } from '$app/paths';
   import { locale } from '$lib/i18n/store';
   import { t } from '$lib/i18n/types';
   import {
@@ -16,7 +18,11 @@
     type UsageContextId
   } from '$lib/data/ethnic54';
   import { FEATURED_INSTRUMENTS } from '$lib/data/homepage';
-  import { INSTRUMENT_ASSET_SLOTS, type SynthInstrumentKey } from '$lib/data/platform';
+  import {
+    INSTRUMENT_ASSET_SLOTS,
+    MODELS_3D_CATALOG,
+    type SynthInstrumentKey
+  } from '$lib/data/platform';
   import {
     getAudioContext,
     playAssetOrSynth,
@@ -68,16 +74,27 @@
     recordInstrumentInteraction(key);
   }
 
-  // Interactive 3D / 360° Inspector state
+  // Interactive 3D / 360° Inspector state (supports all 31 Draco GLB models!)
   let inspectId = $state<SynthInstrumentKey>('dan-bau');
+  let activeModelId = $state<string>('dan-bau');
+  let viewMode = $state<'3d' | 'anatomy'>('3d');
+  let modelViewerReady = $state(false);
   let angleDeg = $state(0);
   let zoom = $state(1);
   let activeHotspotId = $state<string>('bau-can');
   let layerStatus = $state<string>('');
 
+  onMount(async () => {
+    await import('@google/model-viewer');
+    modelViewerReady = true;
+  });
+
   let inspectSlot = $derived(INSTRUMENT_ASSET_SLOTS[inspectId]);
   let inspectInfo = $derived(
     FEATURED_INSTRUMENTS.find((i) => i.id === inspectId) ?? FEATURED_INSTRUMENTS[0]
+  );
+  let activeModelMeta = $derived(
+    MODELS_3D_CATALOG.find((m) => m.id === activeModelId) ?? MODELS_3D_CATALOG[0]
   );
   let activeHotspot = $derived(
     inspectSlot.hotspots.find((h) => h.id === activeHotspotId) ?? inspectSlot.hotspots[0]
@@ -85,11 +102,24 @@
 
   function selectInspectInstrument(id: SynthInstrumentKey) {
     inspectId = id;
+    activeModelId = id;
     angleDeg = 0;
     zoom = 1;
     activeHotspotId = INSTRUMENT_ASSET_SLOTS[id].hotspots[0].id;
     layerStatus = '';
     recordInstrumentInteraction(id);
+  }
+
+  function selectModelFromCatalog(modelId: string) {
+    activeModelId = modelId;
+    const entry = MODELS_3D_CATALOG.find((m) => m.id === modelId);
+    if (entry) {
+      inspectId = entry.audioKey;
+      activeHotspotId = INSTRUMENT_ASSET_SLOTS[entry.audioKey].hotspots[0].id;
+    }
+    viewMode = '3d';
+    layerStatus = '';
+    recordInstrumentInteraction(modelId);
   }
 
   function triggerHotspot(hsId: string, freqHz: number) {
@@ -283,98 +313,143 @@
               : '3D / 360° Anatomy Inspector & 3-Layer Archival Audio'}
           </p>
           <h3 class="serif-heading inspector-title">
-            {t(inspectInfo.name, $locale)} — {inspectInfo.englishSubtitle}
+            {activeModelMeta.label} — {inspectInfo.englishSubtitle}
           </h3>
         </div>
         <div class="inspector-tabs">
-          {#each FEATURED_INSTRUMENTS as inst (inst.id)}
-            <button
-              type="button"
-              class="mini-tab"
-              class:active={inspectId === inst.id}
-              onclick={() => selectInspectInstrument(inst.id as SynthInstrumentKey)}
-            >
-              {t(inst.name, $locale)}
-            </button>
-          {/each}
+          <select
+            class="model-select"
+            value={activeModelId}
+            aria-label={$locale === 'vi' ? 'Chọn 1 trong 31 mô hình 3D' : 'Select from 31 3D models'}
+            onchange={(e) => selectModelFromCatalog((e.target as HTMLSelectElement).value)}
+          >
+            {#each MODELS_3D_CATALOG as m, idx (m.id)}
+              <option value={m.id}>
+                {String(idx + 1).padStart(2, '0')} · {m.label} (3D .glb)
+              </option>
+            {/each}
+          </select>
+          <button
+            type="button"
+            class="mini-tab"
+            class:active={viewMode === '3d'}
+            onclick={() => (viewMode = '3d')}
+          >
+            3D GLB (31)
+          </button>
+          <button
+            type="button"
+            class="mini-tab"
+            class:active={viewMode === 'anatomy'}
+            onclick={() => (viewMode = 'anatomy')}
+          >
+            {$locale === 'vi' ? 'Sơ đồ bộ phận' : 'Anatomy Hotspots'}
+          </button>
         </div>
       </div>
 
       <div class="inspector-grid">
         <div class="stage-col">
           <div class="stage-viewport">
-            <div
-              class="stage-model"
-              style="transform: perspective(700px) rotateY({angleDeg}deg) scale({zoom});"
-            >
-              <svg viewBox="0 0 360 220" class="stage-svg" role="img" aria-label={t(inspectInfo.name, $locale)}>
-                <rect x="6" y="6" width="348" height="208" rx="6" fill="none" stroke="rgba(251,245,231,0.18)" stroke-dasharray="4 4" />
-                {#if inspectId === 'dan-bau'}
-                  <rect x="44" y="138" width="272" height="32" rx="3" fill="none" stroke="#FBF5E7" stroke-width="2" />
-                  <path d="M 76 138 C 72 72, 84 48, 100 42" fill="none" stroke="#FF7B02" stroke-width="3.2" />
-                  <ellipse cx="92" cy="96" rx="16" ry="22" fill="rgba(255,123,2,0.15)" stroke="#FF7B02" stroke-width="1.8" />
-                  <line x1="98" y1="44" x2="300" y2="140" stroke="#FBF5E7" stroke-width="1.6" stroke-dasharray="5 3" />
-                {:else if inspectId === 'dan-tranh'}
-                  <polygon points="32,124 328,94 328,154 32,164" fill="rgba(251,245,231,0.06)" stroke="#FBF5E7" stroke-width="2" />
-                  {#each [0, 1, 2, 3, 4] as s}
-                    <line x1="42" y1={130 + s * 6} x2="318" y2={104 + s * 9} stroke="#FF7B02" stroke-width="1.1" />
-                  {/each}
-                  <circle cx="176" cy="118" r="5" fill="#FF7B02" />
-                  <circle cx="206" cy="126" r="5" fill="#FF7B02" />
-                  <circle cx="146" cy="134" r="5" fill="#FF7B02" />
-                {:else if inspectId === 'dan-tinh'}
-                  <circle cx="96" cy="122" r="44" fill="rgba(255,123,2,0.12)" stroke="#FBF5E7" stroke-width="2" />
-                  <circle cx="96" cy="122" r="12" fill="none" stroke="#FF7B02" stroke-width="1.6" />
-                  <line x1="140" y1="122" x2="322" y2="108" stroke="#FBF5E7" stroke-width="4" />
-                  <line x1="96" y1="116" x2="316" y2="104" stroke="#FF7B02" stroke-width="1.2" />
-                  <line x1="96" y1="128" x2="316" y2="114" stroke="#FF7B02" stroke-width="1.2" />
-                {:else if inspectId === 'khen-mong'}
-                  <path d="M 60 144 Q 112 96, 178 106 L 194 134 Q 118 156, 60 144 Z" fill="rgba(255,123,2,0.14)" stroke="#FBF5E7" stroke-width="2" />
-                  {#each [0, 1, 2, 3, 4, 5] as p}
-                    <line x1={154 + p * 18} y1={34 + p * 8} x2={154 + p * 18} y2={186 - p * 6} stroke={p % 2 === 0 ? '#FF7B02' : '#FBF5E7'} stroke-width="3.2" />
-                  {/each}
-                {:else if inspectId === 'cong-chieng'}
-                  <circle cx="130" cy="112" r="60" fill="rgba(255,123,2,0.1)" stroke="#FBF5E7" stroke-width="2.4" />
-                  <circle cx="130" cy="112" r="20" fill="#FF7B02" />
-                  <circle cx="242" cy="122" r="46" fill="rgba(251,245,231,0.06)" stroke="#FBF5E7" stroke-width="2" />
-                  <circle cx="242" cy="122" r="14" fill="none" stroke="#FF7B02" stroke-width="1.6" />
-                {:else}
-                  {#each [0, 1, 2, 3, 4, 5, 6, 7] as b}
-                    <line x1={68 + b * 32} y1={36 + b * 8} x2={68 + b * 32} y2={188 - b * 8} stroke={b % 2 === 0 ? '#FBF5E7' : '#FF7B02'} stroke-width="7" stroke-linecap="round" />
-                  {/each}
-                {/if}
-              </svg>
+            {#if viewMode === '3d'}
+              {#if modelViewerReady}
+                {#key activeModelId}
+                  <model-viewer
+                    src={`${base}/assets/instruments/${activeModelId}/model.glb`}
+                    alt={activeModelMeta.label}
+                    camera-controls
+                    auto-rotate
+                    shadow-intensity="1"
+                    exposure="1.08"
+                    interaction-prompt="auto"
+                    class="glb-viewer"
+                  ></model-viewer>
+                {/key}
+              {:else}
+                <div class="glb-loading">
+                  {$locale === 'vi' ? 'Đang tải trình xem 3D WebGL...' : 'Loading 3D WebGL viewer...'}
+                </div>
+              {/if}
+              <div class="stage-hud">
+                <span>WebGL 3D · {activeModelMeta.label} ({activeModelId}/model.glb)</span>
+                <span>{$locale === 'vi' ? 'Kéo xoay 360° · Cuộn để phóng to' : 'Drag to orbit · Scroll to zoom'}</span>
+              </div>
+            {:else}
+              <div
+                class="stage-model"
+                style="transform: perspective(700px) rotateY({angleDeg}deg) scale({zoom});"
+              >
+                <svg viewBox="0 0 360 220" class="stage-svg" role="img" aria-label={t(inspectInfo.name, $locale)}>
+                  <rect x="6" y="6" width="348" height="208" rx="6" fill="none" stroke="rgba(251,245,231,0.18)" stroke-dasharray="4 4" />
+                  {#if inspectId === 'dan-bau'}
+                    <rect x="44" y="138" width="272" height="32" rx="3" fill="none" stroke="#FBF5E7" stroke-width="2" />
+                    <path d="M 76 138 C 72 72, 84 48, 100 42" fill="none" stroke="#FF7B02" stroke-width="3.2" />
+                    <ellipse cx="92" cy="96" rx="16" ry="22" fill="rgba(255,123,2,0.15)" stroke="#FF7B02" stroke-width="1.8" />
+                    <line x1="98" y1="44" x2="300" y2="140" stroke="#FBF5E7" stroke-width="1.6" stroke-dasharray="5 3" />
+                  {:else if inspectId === 'dan-tranh'}
+                    <polygon points="32,124 328,94 328,154 32,164" fill="rgba(251,245,231,0.06)" stroke="#FBF5E7" stroke-width="2" />
+                    {#each [0, 1, 2, 3, 4] as s}
+                      <line x1="42" y1={130 + s * 6} x2="318" y2={104 + s * 9} stroke="#FF7B02" stroke-width="1.1" />
+                    {/each}
+                    <circle cx="176" cy="118" r="5" fill="#FF7B02" />
+                    <circle cx="206" cy="126" r="5" fill="#FF7B02" />
+                    <circle cx="146" cy="134" r="5" fill="#FF7B02" />
+                  {:else if inspectId === 'dan-tinh'}
+                    <circle cx="96" cy="122" r="44" fill="rgba(255,123,2,0.12)" stroke="#FBF5E7" stroke-width="2" />
+                    <circle cx="96" cy="122" r="12" fill="none" stroke="#FF7B02" stroke-width="1.6" />
+                    <line x1="140" y1="122" x2="322" y2="108" stroke="#FBF5E7" stroke-width="4" />
+                    <line x1="96" y1="116" x2="316" y2="104" stroke="#FF7B02" stroke-width="1.2" />
+                    <line x1="96" y1="128" x2="316" y2="114" stroke="#FF7B02" stroke-width="1.2" />
+                  {:else if inspectId === 'khen-mong'}
+                    <path d="M 60 144 Q 112 96, 178 106 L 194 134 Q 118 156, 60 144 Z" fill="rgba(255,123,2,0.14)" stroke="#FBF5E7" stroke-width="2" />
+                    {#each [0, 1, 2, 3, 4, 5] as p}
+                      <line x1={154 + p * 18} y1={34 + p * 8} x2={154 + p * 18} y2={186 - p * 6} stroke={p % 2 === 0 ? '#FF7B02' : '#FBF5E7'} stroke-width="3.2" />
+                    {/each}
+                  {:else if inspectId === 'cong-chieng'}
+                    <circle cx="130" cy="112" r="60" fill="rgba(255,123,2,0.1)" stroke="#FBF5E7" stroke-width="2.4" />
+                    <circle cx="130" cy="112" r="20" fill="#FF7B02" />
+                    <circle cx="242" cy="122" r="46" fill="rgba(251,245,231,0.06)" stroke="#FBF5E7" stroke-width="2" />
+                    <circle cx="242" cy="122" r="14" fill="none" stroke="#FF7B02" stroke-width="1.6" />
+                  {:else}
+                    {#each [0, 1, 2, 3, 4, 5, 6, 7] as b}
+                      <line x1={68 + b * 32} y1={36 + b * 8} x2={68 + b * 32} y2={188 - b * 8} stroke={b % 2 === 0 ? '#FBF5E7' : '#FF7B02'} stroke-width="7" stroke-linecap="round" />
+                    {/each}
+                  {/if}
+                </svg>
 
-              {#each inspectSlot.hotspots as hs, i (hs.id)}
-                <button
-                  type="button"
-                  class="hotspot"
-                  class:active={activeHotspot.id === hs.id}
-                  style="left: {hs.x}%; top: {hs.y}%;"
-                  onclick={() => triggerHotspot(hs.id, hs.freqHz)}
-                  aria-label={t(hs.label, $locale)}
-                >
-                  {i + 1}
-                </button>
-              {/each}
-            </div>
+                {#each inspectSlot.hotspots as hs, i (hs.id)}
+                  <button
+                    type="button"
+                    class="hotspot"
+                    class:active={activeHotspot.id === hs.id}
+                    style="left: {hs.x}%; top: {hs.y}%;"
+                    onclick={() => triggerHotspot(hs.id, hs.freqHz)}
+                    aria-label={t(hs.label, $locale)}
+                  >
+                    {i + 1}
+                  </button>
+                {/each}
+              </div>
 
-            <div class="stage-hud">
-              <span>360° · {angleDeg}° · {Math.round(zoom * 100)}%</span>
-              <span>Slot 3D: {inspectSlot.model3dUrl}</span>
-            </div>
+              <div class="stage-hud">
+                <span>360° · {angleDeg}° · {Math.round(zoom * 100)}%</span>
+                <span>Hotspot {activeHotspot.freqHz} Hz</span>
+              </div>
+            {/if}
           </div>
 
-          <div class="stage-controls">
-            <label>
-              <span>{$locale === 'vi' ? 'Xoay 360°' : 'Rotate 360°'}</span>
-              <input type="range" min="-180" max="180" step="5" bind:value={angleDeg} />
-            </label>
-            <label>
-              <span>{$locale === 'vi' ? 'Phóng to' : 'Zoom'}</span>
-              <input type="range" min="0.85" max="1.35" step="0.05" bind:value={zoom} />
-            </label>
-          </div>
+          {#if viewMode === 'anatomy'}
+            <div class="stage-controls">
+              <label>
+                <span>{$locale === 'vi' ? 'Xoay 360°' : 'Rotate 360°'}</span>
+                <input type="range" min="-180" max="180" step="5" bind:value={angleDeg} />
+              </label>
+              <label>
+                <span>{$locale === 'vi' ? 'Phóng to' : 'Zoom'}</span>
+                <input type="range" min="0.85" max="1.35" step="0.05" bind:value={zoom} />
+              </label>
+            </div>
+          {/if}
         </div>
 
         <div class="detail-col">
@@ -680,6 +755,34 @@
     background-color: var(--coffee);
     border-color: var(--coffee);
     color: var(--cream);
+  }
+
+  .model-select {
+    padding: 0.4rem 0.65rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-parchment);
+    color: var(--ink-primary);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .glb-viewer {
+    width: 100%;
+    height: 310px;
+    display: block;
+    background-color: transparent;
+  }
+
+  .glb-loading {
+    height: 310px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--ash);
   }
 
   .inspector-grid {
