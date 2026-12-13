@@ -5,6 +5,7 @@ members = [
   "crates/blindspot-instruments",
   "crates/blindspot-ffi",
   "apps/windows",
+  "apps/server",
 ]
 
 [workspace.package]
@@ -14,7 +15,10 @@ license = "MIT"
 authors = ["Blindspot Contributors"]
 
 [workspace.dependencies]
+axum = "0.8"
 serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
 thiserror = "2.0"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
 flutter_rust_bridge = "=2.11.1"
 slint = "1.9"
