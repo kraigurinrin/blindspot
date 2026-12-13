@@ -19,7 +19,7 @@
 
 <header class="site-header">
   <div class="container header-inner">
-    <a href="#top" class="brand" aria-label="Blindspot Home">
+    <a href="#top" class="brand" aria-label="Resonance Home">
       <svg class="brand-mark" viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
         <circle cx="18" cy="18" r="16" fill="none" stroke="currentColor" stroke-width="1.5" />
         <circle cx="18" cy="18" r="10" fill="none" stroke="var(--accent-bronze)" stroke-width="1.2" />
@@ -27,7 +27,7 @@
         <path d="M4 18 Q11 10 18 18 T32 18" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.65" />
       </svg>
       <span class="brand-text">
-        <span class="brand-name">BLINDSPOT</span>
+        <span class="brand-name">Resonance</span>
         <span class="brand-sub">
           {$locale === 'vi' ? 'Bảo tàng Nhạc cụ Dân tộc' : 'Vietnamese Instrument Museum'}
         </span>
