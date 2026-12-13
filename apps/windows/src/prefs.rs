@@ -148,4 +148,13 @@ mod tests {
         assert!(resolve_is_dark(ThemePreference::Dark));
         assert!(!resolve_is_dark(ThemePreference::Light));
     }
+
+    #[test]
+    fn system_mode_follows_os_appearance_adapter() {
+        std::env::set_var("BLINDSPOT_SYSTEM_THEME", "dark");
+        assert!(resolve_is_dark(ThemePreference::System));
+        std::env::set_var("BLINDSPOT_SYSTEM_THEME", "light");
+        assert!(!resolve_is_dark(ThemePreference::System));
+        std::env::remove_var("BLINDSPOT_SYSTEM_THEME");
+    }
 }

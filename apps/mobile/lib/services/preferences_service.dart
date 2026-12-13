@@ -1,8 +1,7 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import '../l10n/homepage_data.dart';
+import 'preferences_store_stub.dart'
+    if (dart.library.io) 'preferences_store_io.dart' as platform_store;
 
 class BlindspotPreferences {
   final ThemeMode themeMode;
@@ -53,6 +52,9 @@ abstract class PreferencesStore {
   Future<void> save(BlindspotPreferences prefs);
 }
 
+PreferencesStore createDefaultPreferencesStore() =>
+    platform_store.createPlatformPreferencesStore();
+
 class InMemoryPreferencesStore implements PreferencesStore {
   BlindspotPreferences _current;
 
@@ -64,49 +66,5 @@ class InMemoryPreferencesStore implements PreferencesStore {
   @override
   Future<void> save(BlindspotPreferences prefs) async {
     _current = prefs;
-  }
-}
-
-class LocalFilePreferencesStore implements PreferencesStore {
-  final File _file;
-
-  LocalFilePreferencesStore({File? file}) : _file = file ?? _defaultFile();
-
-  static File _defaultFile() {
-    final base = Platform.environment['XDG_CONFIG_HOME'] ??
-        Platform.environment['HOME'] ??
-        Directory.systemTemp.path;
-    return File('$base/.blindspot/preferences.json');
-  }
-
-  @override
-  Future<BlindspotPreferences> load() async {
-    try {
-      if (!await _file.exists()) {
-        return const BlindspotPreferences();
-      }
-      final raw = await _file.readAsString();
-      final jsonMap = jsonDecode(raw) as Map<String, dynamic>;
-      return BlindspotPreferences(
-        themeMode: BlindspotPreferences.decodeThemeMode(jsonMap['theme'] as String?),
-        locale: BlindspotPreferences.decodeLocale(jsonMap['locale'] as String?),
-      );
-    } catch (_) {
-      return const BlindspotPreferences();
-    }
-  }
-
-  @override
-  Future<void> save(BlindspotPreferences prefs) async {
-    try {
-      await _file.parent.create(recursive: true);
-      final payload = jsonEncode({
-        'theme': BlindspotPreferences.encodeThemeMode(prefs.themeMode),
-        'locale': BlindspotPreferences.encodeLocale(prefs.locale),
-      });
-      await _file.writeAsString(payload);
-    } catch (_) {
-      // Ignore disk write errors in restricted environments.
-    }
   }
 }

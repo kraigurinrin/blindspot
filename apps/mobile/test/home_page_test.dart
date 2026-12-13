@@ -1,24 +1,34 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:blindspot_mobile/l10n/homepage_data.dart';
 import 'package:blindspot_mobile/main.dart';
 import 'package:blindspot_mobile/services/preferences_service.dart';
+import 'package:blindspot_mobile/services/preferences_store_io.dart';
 import 'package:blindspot_mobile/services/rust_bridge_service.dart';
 import 'package:blindspot_mobile/src/rust/api.dart';
 
 class _TestGateway implements BlindspotCoreGateway {
   final bool shouldFail;
   final bool emptyInstruments;
+  int callCount = 0;
 
   _TestGateway({this.shouldFail = false, this.emptyInstruments = false});
 
   @override
-  Future<FfiAppInfo> fetchAppInfo() async => const FfiAppInfo(
-        name: 'Blindspot',
-        version: '0.1.0',
-        tagline: FfiLocalizedText(vi: 'Bảo tàng số', en: 'Digital Museum'),
-        defaultLanguageCode: 'en',
-      );
+  Future<void> ensureReady() async {}
+
+  @override
+  Future<FfiAppInfo> fetchAppInfo() async {
+    callCount++;
+    return const FfiAppInfo(
+      name: 'Blindspot',
+      version: '0.1.0',
+      tagline: FfiLocalizedText(vi: 'Bảo tàng số', en: 'Digital Museum'),
+      defaultLanguageCode: 'en',
+    );
+  }
 
   @override
   Future<List<FfiLanguageOption>> fetchSupportedLanguages() async => const [
@@ -187,5 +197,126 @@ void main() {
     await tester.pumpWidget(BlindspotApp(key: UniqueKey(), gateway: _TestGateway(shouldFail: true)));
     await tester.pumpAndSettle();
     expect(find.textContaining('Rust FFI error'), findsWidgets);
+  });
+
+  testWidgets('Initial bridge error is surfaced without calling Rust APIs', (tester) async {
+    final gateway = _TestGateway();
+    await tester.pumpWidget(
+      BlindspotApp(
+        initError: 'Failed to load dynamic library libblindspot_ffi.so',
+        gateway: gateway,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(gateway.callCount, 0);
+    expect(
+      find.textContaining('Failed to load dynamic library libblindspot_ffi.so'),
+      findsWidgets,
+    );
+  });
+
+  test('FrbBlindspotGateway.initialize is single-flight, idempotent, and surfaces failures', () async {
+    var initCalls = 0;
+    var initialized = false;
+    FrbBlindspotGateway.configureForTest(
+      initRunner: () async {
+        initCalls++;
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        initialized = true;
+      },
+      isInitializedCheck: () => initialized,
+    );
+
+    // Concurrent calls share one in-flight initialization
+    await Future.wait([
+      FrbBlindspotGateway.initialize(),
+      FrbBlindspotGateway.initialize(),
+    ]);
+    expect(initCalls, 1);
+
+    // Subsequent call does not re-initialize
+    await FrbBlindspotGateway.initialize();
+    expect(initCalls, 1);
+
+    // Failure surfaces original error and clears in-flight state for retry
+    var failCalls = 0;
+    FrbBlindspotGateway.configureForTest(
+      initRunner: () async {
+        failCalls++;
+        throw StateError('Simulated native library load failure');
+      },
+      isInitializedCheck: () => false,
+    );
+
+    await expectLater(
+      FrbBlindspotGateway.initialize(),
+      throwsA(isA<StateError>().having(
+        (e) => e.message,
+        'message',
+        'Simulated native library load failure',
+      )),
+    );
+    expect(failCalls, 1);
+
+    // Reset default configuration after test
+    FrbBlindspotGateway.configureForTest();
+  });
+
+  testWidgets('System mode follows OS brightness and explicit Light/Dark overrides OS', (tester) async {
+    final binding = tester.binding;
+    binding.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(binding.platformDispatcher.clearPlatformBrightnessTestValue);
+
+    final store = InMemoryPreferencesStore();
+    await tester.pumpWidget(
+      BlindspotApp(
+        gateway: _TestGateway(),
+        preferencesStore: store,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // System mode follows OS dark brightness
+    var scaffoldCtx = tester.element(find.byType(Scaffold));
+    expect(Theme.of(scaffoldCtx).brightness, Brightness.dark);
+
+    // OS changes back to light -> System mode follows immediately
+    binding.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+    await tester.pumpAndSettle();
+    scaffoldCtx = tester.element(find.byType(Scaffold));
+    expect(Theme.of(scaffoldCtx).brightness, Brightness.light);
+
+    // Explicit Light mode ignores subsequent OS dark brightness
+    await tester.tap(find.byKey(const Key('theme-menu-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Light').last);
+    await tester.pumpAndSettle();
+
+    binding.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    await tester.pumpAndSettle();
+    scaffoldCtx = tester.element(find.byType(Scaffold));
+    expect(Theme.of(scaffoldCtx).brightness, Brightness.light);
+  });
+
+  test('LocalFilePreferencesStore persists and restores preferences offline', () async {
+    final tempDir = await Directory.systemTemp.createTemp('blindspot_prefs_test_');
+    addTearDown(() async => tempDir.delete(recursive: true));
+
+    final file = File('${tempDir.path}/preferences.json');
+    final store = LocalFilePreferencesStore(file: file);
+
+    final initial = await store.load();
+    expect(initial.locale, AppLocale.en);
+    expect(initial.themeMode, ThemeMode.system);
+
+    await store.save(const BlindspotPreferences(
+      themeMode: ThemeMode.dark,
+      locale: AppLocale.vi,
+    ));
+
+    final reloaded = await LocalFilePreferencesStore(file: file).load();
+    expect(reloaded.themeMode, ThemeMode.dark);
+    expect(reloaded.locale, AppLocale.vi);
   });
 }
