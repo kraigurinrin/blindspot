@@ -4,22 +4,32 @@ This document describes how Blindspot builds and distributes packages for **Web*
 
 ---
 
-## 1. Triggering a Manual Build
+## 1. Trigger & Distribution Behavior
 
-1. Open **Actions → Build & Release** in GitHub.
-2. Click **Run workflow**.
-3. Select `upload_method`:
-   - **`filebin`** *(default)* — Uploads all built packages to a unique `https://filebin.net/blindspot-<run_id>/` bin and prints direct download URLs in the workflow summary.
-   - **`artifacts`** — Retains packages only as GitHub Actions Artifacts (14-day retention).
-   - **`both`** — Uploads to both Filebin.net and GitHub Actions Artifacts.
+| Trigger / Selection | Filebin.net | GitHub Artifacts |
+|---|---|---|
+| **Push to `main`** | **Yes (default)** | No (skipped) |
+| **Manual (`filebin`, default)** | **Yes** | No (skipped) |
+| **Manual (`artifacts`)** | No (skipped) | **Yes** (14-day retention) |
+| **Manual (`both`)** | **Yes** | **Yes** (14-day retention) |
+| **Pull request to `main`** | No (never published publicly) | No (build & test validation only) |
 
-Automatic triggers:
-- **Push to `main`:** Runs all jobs and distributes to Filebin.net + GitHub Artifacts.
-- **Pull requests targeting `main`:** Runs all jobs and uploads **GitHub Artifacts only** (untrusted PRs never upload to public Filebin.net).
+> **No Silent Fallback:** If Filebin.net fails (for example, HTTP `507 Insufficient Storage`), the workflow fails visibly and does **not** silently fall back to GitHub Artifacts.
 
 ---
 
-## 2. Output Packages
+## 2. Triggering a Manual Build
+
+1. Open **Actions → Build & Release** in GitHub.
+2. Click **Run workflow**.
+3. Choose `upload_method`:
+   - `filebin` *(default)* — Uploads all platform packages to `https://filebin.net/blindspot-<run_id>/`.
+   - `artifacts` — Uploads packages to GitHub Actions Artifacts only.
+   - `both` — Uploads to both Filebin.net and GitHub Actions Artifacts.
+
+---
+
+## 3. Output Packages
 
 | Platform | Runner | Package Name |
 |---|---|---|
@@ -30,20 +40,24 @@ Automatic triggers:
 
 ---
 
-## 3. Downloading Packages
+## 4. Downloading Packages & Filebin HTTP 507 Recovery
 
-- **From Filebin.net:** Open the workflow run's **Summary** tab and click the direct `https://filebin.net/blindspot-<run_id>/<filename>` links. **Note:** Filebin.net is temporary storage; download packages promptly.
-- **From GitHub Artifacts:** Scroll to **Artifacts** at the bottom of the workflow run summary and download `blindspot-web`, `blindspot-android`, `blindspot-ios`, or `blindspot-windows`.
-
----
-
-## 4. iOS Signing Limitations
-
-The iOS job produces an **unsigned IPA** (`--no-codesign`) without requiring Apple Developer certificates or provisioning profiles. An unsigned IPA **cannot** be installed directly on stock iOS devices or submitted to the App Store without re-signing with a valid Apple Developer identity.
+- **From Filebin.net:** Open the workflow run's **Summary** tab and click the direct `https://filebin.net/blindspot-<run_id>/<filename>` links. Filebin.net is **temporary storage** — download packages promptly.
+- **HTTP 507 (Insufficient Storage):** Filebin.net enforces server-side storage quotas. The workflow retries transient `5xx`/connection errors up to 3 times; if `507` persists, rerun the workflow manually with `upload_method=artifacts` or `upload_method=both`.
+- **From GitHub Artifacts:** When `artifacts` or `both` is selected, download `blindspot-web`, `blindspot-android`, `blindspot-ios`, or `blindspot-windows` from the **Artifacts** section at the bottom of the workflow run.
 
 ---
 
-## 5. Reproducing Builds Locally
+## 5. Platform Requirements & Limitations
+
+- **Linux Rust Core (`ubuntu-latest`):** Requires `pkg-config` and `libfontconfig1-dev` for `yeslogic-fontconfig-sys` (pulled in by `slint` in `apps/windows`).
+- **Android (`apps/mobile`):** Requires Java 17, Android SDK (`platform-tools`, `platforms;android-35`, `build-tools;35.0.0`, `ndk;26.3.11579264`), Flutter stable, Rust Android targets (`aarch64-linux-android`, `armv7-linux-androideabi`, `x86_64-linux-android`), and `cargo-ndk`.
+- **iOS (`apps/mobile`):** Built unsigned (`--no-codesign`) on `macos-latest` without Apple signing secrets. An unsigned `.ipa` **cannot** be installed directly on stock iOS devices or submitted to the App Store without re-signing with a valid Apple Developer certificate and provisioning profile.
+- **Windows (`apps/windows`):** Built natively with Rust MSVC (`stable-x86_64-pc-windows-msvc`) and Slint (`blindspot-windows.exe` + standard Windows system runtime).
+
+---
+
+## 6. Reproducing Builds Locally
 
 - **Shared Rust Core:**
   ```bash
@@ -53,17 +67,17 @@ The iOS job produces an **unsigned IPA** (`--no-codesign`) without requiring App
   ```bash
   cd apps/web && npm ci && npm run check && npm run build
   ```
-- **Android (`apps/mobile`):** Requires Flutter SDK, Java 17, Android SDK + NDK, and `cargo-ndk`:
+- **Android (`apps/mobile`):**
   ```bash
   cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o apps/mobile/android/app/src/main/jniLibs build -p blindspot-ffi --release
   cd apps/mobile && flutter pub get && flutter build apk --release
   ```
-- **iOS (`apps/mobile`):** Requires macOS + Xcode + CocoaPods + `aarch64-apple-ios` Rust target:
+- **iOS (`apps/mobile`, macOS + Xcode):**
   ```bash
   cargo build -p blindspot-ffi --target aarch64-apple-ios --release
   cd apps/mobile && flutter pub get && flutter build ios --release --no-codesign
   ```
-- **Windows (`apps/windows`):** Requires Rust MSVC toolchain on Windows:
+- **Windows (`apps/windows`, Windows MSVC):**
   ```bash
   cargo build -p blindspot-windows --release
   ```

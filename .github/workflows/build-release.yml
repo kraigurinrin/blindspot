@@ -28,11 +28,59 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  resolve-config:
+    name: Resolve Distribution Config
+    runs-on: ubuntu-latest
+    outputs:
+      distribution_mode: ${{ steps.mode.outputs.distribution_mode }}
+      use_filebin: ${{ steps.mode.outputs.use_filebin }}
+      use_artifacts: ${{ steps.mode.outputs.use_artifacts }}
+    steps:
+      - name: Determine effective distribution mode
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            MODE="none"
+            USE_FILEBIN="false"
+            USE_ARTIFACTS="false"
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            MODE="filebin"
+            USE_FILEBIN="true"
+            USE_ARTIFACTS="false"
+          else
+            MODE="${{ inputs.upload_method }}"
+            case "$MODE" in
+              filebin)
+                USE_FILEBIN="true"
+                USE_ARTIFACTS="false"
+                ;;
+              artifacts)
+                USE_FILEBIN="false"
+                USE_ARTIFACTS="true"
+                ;;
+              both)
+                USE_FILEBIN="true"
+                USE_ARTIFACTS="true"
+                ;;
+              *)
+                echo "ERROR: Unsupported upload_method '$MODE'"
+                exit 1
+                ;;
+            esac
+          fi
+          echo "distribution_mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "use_filebin=$USE_FILEBIN" >> "$GITHUB_OUTPUT"
+          echo "use_artifacts=$USE_ARTIFACTS" >> "$GITHUB_OUTPUT"
+
   rust-core:
     name: Shared Rust Core
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install Linux system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config libfontconfig1-dev
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
@@ -46,7 +94,12 @@ jobs:
 
   build-web:
     name: Build Web (SvelteKit)
+    needs: [resolve-config]
     runs-on: ubuntu-latest
+    outputs:
+      package_name: ${{ steps.pkg.outputs.package_name }}
+      version: ${{ steps.pkg.outputs.version }}
+      filebin_url: ${{ steps.filebin.outputs.filebin_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -64,12 +117,58 @@ jobs:
         working-directory: apps/web
         run: npm run build
       - name: Package Web output
+        id: pkg
         run: |
-          VERSION=$(node -p "require('./apps/web/package.json').version")
+          VERSION=$(node -p "require('${GITHUB_WORKSPACE}/apps/web/package.json').version")
           SHA=$(git rev-parse --short HEAD)
-          mkdir -p dist
-          (cd apps/web/.svelte-kit/output && zip -r "../../../dist/blindspot-web-${VERSION}-${SHA}.zip" .)
+          PKG_NAME="blindspot-web-${VERSION}-${SHA}.zip"
+          OUTPUT_DIR="${GITHUB_WORKSPACE}/apps/web/.svelte-kit/output"
+          DIST_DIR="${GITHUB_WORKSPACE}/dist"
+
+          test -d "$OUTPUT_DIR"
+          mkdir -p "$DIST_DIR"
+          (cd "$OUTPUT_DIR" && zip -r "${DIST_DIR}/${PKG_NAME}" .)
+          test -s "${DIST_DIR}/${PKG_NAME}"
+
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "package_name=${PKG_NAME}" >> "$GITHUB_OUTPUT"
+      - name: Upload Web package to Filebin.net
+        id: filebin
+        if: needs.resolve-config.outputs.use_filebin == 'true'
+        run: |
+          BIN="blindspot-${GITHUB_RUN_ID}"
+          FILE="${GITHUB_WORKSPACE}/dist/${{ steps.pkg.outputs.package_name }}"
+          URL="https://filebin.net/${BIN}/${{ steps.pkg.outputs.package_name }}"
+          for attempt in 1 2 3; do
+            BODY_FILE=$(mktemp)
+            HTTP_CODE=$(curl -sS -o "$BODY_FILE" -w "%{http_code}" \
+              -X POST \
+              -H "Content-Type: application/octet-stream" \
+              --data-binary "@${FILE}" \
+              "$URL" || echo "000")
+            if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ]; then
+              rm -f "$BODY_FILE"
+              echo "Uploaded to $URL (HTTP $HTTP_CODE)"
+              echo "filebin_url=${URL}" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Attempt ${attempt} failed with HTTP ${HTTP_CODE}"
+            cat "$BODY_FILE" || true
+            rm -f "$BODY_FILE"
+            if [ "$HTTP_CODE" = "507" ]; then
+              echo "Filebin returned HTTP 507 (Insufficient Storage)."
+            elif [ "$HTTP_CODE" -ge 400 ] && [ "$HTTP_CODE" -lt 500 ]; then
+              echo "ERROR: Non-retryable client error HTTP ${HTTP_CODE} from Filebin."
+              exit 1
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep $((attempt * 3))
+            fi
+          done
+          echo "ERROR: Filebin upload failed after 3 attempts (last HTTP ${HTTP_CODE}). Rerun manually with upload_method=artifacts or both."
+          exit 1
       - name: Upload Web artifact
+        if: needs.resolve-config.outputs.use_artifacts == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: blindspot-web
@@ -79,7 +178,12 @@ jobs:
 
   build-android:
     name: Build Android (Flutter + Rust)
+    needs: [resolve-config]
     runs-on: ubuntu-latest
+    outputs:
+      package_name: ${{ steps.pkg.outputs.package_name }}
+      version: ${{ steps.pkg.outputs.version }}
+      filebin_url: ${{ steps.filebin.outputs.filebin_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -87,6 +191,8 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0 ndk;26.3.11579264'
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
@@ -95,9 +201,8 @@ jobs:
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
       - uses: Swatinem/rust-cache@v2
-      - name: Install Android NDK & cargo-ndk
+      - name: Configure Android NDK & install cargo-ndk
         run: |
-          sdkmanager "ndk;26.3.11579264"
           echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/26.3.11579264" >> "$GITHUB_ENV"
           cargo install cargo-ndk --locked
       - name: Build Rust FFI for Android ABIs
@@ -114,15 +219,58 @@ jobs:
           flutter pub get
           flutter build apk --release
       - name: Verify Rust native libraries in APK & package
+        id: pkg
         run: |
-          APK="apps/mobile/build/app/outputs/flutter-apk/app-release.apk"
+          APK="${GITHUB_WORKSPACE}/apps/mobile/build/app/outputs/flutter-apk/app-release.apk"
           test -f "$APK"
-          unzip -l "$APK" | grep -q "lib/arm64-v8a/libblindspot_ffi.so"
-          VERSION=$(grep '^version:' Cargo.toml | head -n1 | cut -d'"' -f2)
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            unzip -l "$APK" | grep -q "lib/${abi}/libblindspot_ffi.so"
+          done
+          VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' "${GITHUB_WORKSPACE}/Cargo.toml" | head -n1)
           SHA=$(git rev-parse --short HEAD)
-          mkdir -p dist
-          cp "$APK" "dist/blindspot-android-${VERSION}-${SHA}.apk"
+          PKG_NAME="blindspot-android-${VERSION}-${SHA}.apk"
+          mkdir -p "${GITHUB_WORKSPACE}/dist"
+          cp "$APK" "${GITHUB_WORKSPACE}/dist/${PKG_NAME}"
+          test -s "${GITHUB_WORKSPACE}/dist/${PKG_NAME}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "package_name=${PKG_NAME}" >> "$GITHUB_OUTPUT"
+      - name: Upload Android package to Filebin.net
+        id: filebin
+        if: needs.resolve-config.outputs.use_filebin == 'true'
+        run: |
+          BIN="blindspot-${GITHUB_RUN_ID}"
+          FILE="${GITHUB_WORKSPACE}/dist/${{ steps.pkg.outputs.package_name }}"
+          URL="https://filebin.net/${BIN}/${{ steps.pkg.outputs.package_name }}"
+          for attempt in 1 2 3; do
+            BODY_FILE=$(mktemp)
+            HTTP_CODE=$(curl -sS -o "$BODY_FILE" -w "%{http_code}" \
+              -X POST \
+              -H "Content-Type: application/octet-stream" \
+              --data-binary "@${FILE}" \
+              "$URL" || echo "000")
+            if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ]; then
+              rm -f "$BODY_FILE"
+              echo "Uploaded to $URL (HTTP $HTTP_CODE)"
+              echo "filebin_url=${URL}" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Attempt ${attempt} failed with HTTP ${HTTP_CODE}"
+            cat "$BODY_FILE" || true
+            rm -f "$BODY_FILE"
+            if [ "$HTTP_CODE" = "507" ]; then
+              echo "Filebin returned HTTP 507 (Insufficient Storage)."
+            elif [ "$HTTP_CODE" -ge 400 ] && [ "$HTTP_CODE" -lt 500 ]; then
+              echo "ERROR: Non-retryable client error HTTP ${HTTP_CODE} from Filebin."
+              exit 1
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep $((attempt * 3))
+            fi
+          done
+          echo "ERROR: Filebin upload failed after 3 attempts (last HTTP ${HTTP_CODE}). Rerun manually with upload_method=artifacts or both."
+          exit 1
       - name: Upload Android artifact
+        if: needs.resolve-config.outputs.use_artifacts == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: blindspot-android
@@ -132,7 +280,12 @@ jobs:
 
   build-ios:
     name: Build iOS Unsigned (Flutter + Rust)
+    needs: [resolve-config]
     runs-on: macos-latest
+    outputs:
+      package_name: ${{ steps.pkg.outputs.package_name }}
+      version: ${{ steps.pkg.outputs.version }}
+      filebin_url: ${{ steps.filebin.outputs.filebin_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@v1
@@ -154,15 +307,56 @@ jobs:
           flutter pub get
           flutter build ios --release --no-codesign
       - name: Package unsigned IPA
+        id: pkg
         run: |
-          APP_DIR="apps/mobile/build/ios/iphoneos/Runner.app"
+          APP_DIR="${GITHUB_WORKSPACE}/apps/mobile/build/ios/iphoneos/Runner.app"
           test -d "$APP_DIR"
-          VERSION=$(grep '^version:' Cargo.toml | head -n1 | cut -d'"' -f2)
+          VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' "${GITHUB_WORKSPACE}/Cargo.toml" | head -n1)
           SHA=$(git rev-parse --short HEAD)
-          mkdir -p dist Payload
-          cp -R "$APP_DIR" Payload/
-          zip -r "dist/blindspot-ios-${VERSION}-${SHA}-unsigned.ipa" Payload
+          PKG_NAME="blindspot-ios-${VERSION}-${SHA}-unsigned.ipa"
+          mkdir -p "${GITHUB_WORKSPACE}/dist" "${GITHUB_WORKSPACE}/Payload"
+          cp -R "$APP_DIR" "${GITHUB_WORKSPACE}/Payload/"
+          (cd "${GITHUB_WORKSPACE}" && zip -r "${GITHUB_WORKSPACE}/dist/${PKG_NAME}" Payload)
+          test -s "${GITHUB_WORKSPACE}/dist/${PKG_NAME}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "package_name=${PKG_NAME}" >> "$GITHUB_OUTPUT"
+      - name: Upload iOS package to Filebin.net
+        id: filebin
+        if: needs.resolve-config.outputs.use_filebin == 'true'
+        run: |
+          BIN="blindspot-${GITHUB_RUN_ID}"
+          FILE="${GITHUB_WORKSPACE}/dist/${{ steps.pkg.outputs.package_name }}"
+          URL="https://filebin.net/${BIN}/${{ steps.pkg.outputs.package_name }}"
+          for attempt in 1 2 3; do
+            BODY_FILE=$(mktemp)
+            HTTP_CODE=$(curl -sS -o "$BODY_FILE" -w "%{http_code}" \
+              -X POST \
+              -H "Content-Type: application/octet-stream" \
+              --data-binary "@${FILE}" \
+              "$URL" || echo "000")
+            if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ]; then
+              rm -f "$BODY_FILE"
+              echo "Uploaded to $URL (HTTP $HTTP_CODE)"
+              echo "filebin_url=${URL}" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Attempt ${attempt} failed with HTTP ${HTTP_CODE}"
+            cat "$BODY_FILE" || true
+            rm -f "$BODY_FILE"
+            if [ "$HTTP_CODE" = "507" ]; then
+              echo "Filebin returned HTTP 507 (Insufficient Storage)."
+            elif [ "$HTTP_CODE" -ge 400 ] && [ "$HTTP_CODE" -lt 500 ]; then
+              echo "ERROR: Non-retryable client error HTTP ${HTTP_CODE} from Filebin."
+              exit 1
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep $((attempt * 3))
+            fi
+          done
+          echo "ERROR: Filebin upload failed after 3 attempts (last HTTP ${HTTP_CODE}). Rerun manually with upload_method=artifacts or both."
+          exit 1
       - name: Upload iOS artifact
+        if: needs.resolve-config.outputs.use_artifacts == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: blindspot-ios
@@ -172,7 +366,12 @@ jobs:
 
   build-windows:
     name: Build Windows (Rust + Slint)
+    needs: [resolve-config]
     runs-on: windows-latest
+    outputs:
+      package_name: ${{ steps.pkg.outputs.package_name }}
+      version: ${{ steps.pkg.outputs.version }}
+      filebin_url: ${{ steps.filebin.outputs.filebin_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -182,14 +381,60 @@ jobs:
       - name: Build Windows release binary
         run: cargo build -p blindspot-windows --release
       - name: Package Windows ZIP
+        id: pkg
         shell: pwsh
         run: |
-          $version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
+          $version = (Select-String -Path "$env:GITHUB_WORKSPACE/Cargo.toml" -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
           $sha = (git rev-parse --short HEAD).Trim()
-          New-Item -ItemType Directory -Force -Path dist/pkg | Out-Null
-          Copy-Item "target/release/blindspot-windows.exe" -Destination "dist/pkg/"
-          Compress-Archive -Path "dist/pkg/*" -DestinationPath "dist/blindspot-windows-${version}-${sha}.zip"
+          $pkgName = "blindspot-windows-${version}-${sha}.zip"
+          $pkgDir = "$env:GITHUB_WORKSPACE/dist/pkg"
+          $zipPath = "$env:GITHUB_WORKSPACE/dist/$pkgName"
+          New-Item -ItemType Directory -Force -Path $pkgDir | Out-Null
+          Copy-Item "$env:GITHUB_WORKSPACE/target/release/blindspot-windows.exe" -Destination "$pkgDir/"
+          Compress-Archive -Path "$pkgDir/*" -DestinationPath $zipPath -Force
+          if (-not (Test-Path $zipPath) -or ((Get-Item $zipPath).Length -eq 0)) {
+            throw "Windows package ZIP is missing or empty."
+          }
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "package_name=$pkgName" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+      - name: Upload Windows package to Filebin.net
+        id: filebin
+        if: needs.resolve-config.outputs.use_filebin == 'true'
+        shell: bash
+        run: |
+          BIN="blindspot-${GITHUB_RUN_ID}"
+          FILE="${GITHUB_WORKSPACE}/dist/${{ steps.pkg.outputs.package_name }}"
+          URL="https://filebin.net/${BIN}/${{ steps.pkg.outputs.package_name }}"
+          for attempt in 1 2 3; do
+            BODY_FILE=$(mktemp)
+            HTTP_CODE=$(curl -sS -o "$BODY_FILE" -w "%{http_code}" \
+              -X POST \
+              -H "Content-Type: application/octet-stream" \
+              --data-binary "@${FILE}" \
+              "$URL" || echo "000")
+            if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ]; then
+              rm -f "$BODY_FILE"
+              echo "Uploaded to $URL (HTTP $HTTP_CODE)"
+              echo "filebin_url=${URL}" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Attempt ${attempt} failed with HTTP ${HTTP_CODE}"
+            cat "$BODY_FILE" || true
+            rm -f "$BODY_FILE"
+            if [ "$HTTP_CODE" = "507" ]; then
+              echo "Filebin returned HTTP 507 (Insufficient Storage)."
+            elif [ "$HTTP_CODE" -ge 400 ] && [ "$HTTP_CODE" -lt 500 ]; then
+              echo "ERROR: Non-retryable client error HTTP ${HTTP_CODE} from Filebin."
+              exit 1
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep $((attempt * 3))
+            fi
+          done
+          echo "ERROR: Filebin upload failed after 3 attempts (last HTTP ${HTTP_CODE}). Rerun manually with upload_method=artifacts or both."
+          exit 1
       - name: Upload Windows artifact
+        if: needs.resolve-config.outputs.use_artifacts == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: blindspot-windows
@@ -198,78 +443,52 @@ jobs:
           if-no-files-found: error
 
   distribute:
-    name: Distribute Packages
-    needs: [rust-core, build-web, build-android, build-ios, build-windows]
+    name: Release Summary
+    needs: [resolve-config, rust-core, build-web, build-android, build-ios, build-windows]
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Download built artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: dist
-          merge-multiple: true
-
-      - name: Determine upload destination
-        id: dest
+      - name: Write build and distribution summary
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            echo "use_filebin=false" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event_name }}" = "push" ]; then
-            echo "use_filebin=true" >> "$GITHUB_OUTPUT"
-          elif [ "${{ inputs.upload_method }}" = "filebin" ] || [ "${{ inputs.upload_method }}" = "both" ]; then
-            echo "use_filebin=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "use_filebin=false" >> "$GITHUB_OUTPUT"
-          fi
+          MODE="${{ needs.resolve-config.outputs.distribution_mode }}"
+          USE_ARTIFACTS="${{ needs.resolve-config.outputs.use_artifacts }}"
+          USE_FILEBIN="${{ needs.resolve-config.outputs.use_filebin }}"
+          SHA="${GITHUB_SHA}"
 
-      - name: Upload packages to Filebin.net
-        if: steps.dest.outputs.use_filebin == 'true'
-        run: |
-          BIN="blindspot-${GITHUB_RUN_ID}"
           {
-            echo "## Filebin.net Downloads"
-            echo "> **Note:** Filebin.net is temporary storage. Download packages promptly."
+            echo "# Blindspot Build & Distribution Summary"
             echo ""
+            echo "- **Commit SHA:** \`${SHA}\`"
+            echo "- **Distribution Method:** \`${MODE}\`"
+            echo "- **Filebin Enabled:** \`${USE_FILEBIN}\`"
+            echo "- **GitHub Artifacts Enabled:** \`${USE_ARTIFACTS}\`"
+            echo ""
+            if [ "$USE_ARTIFACTS" = "false" ]; then
+              echo "> **GitHub Artifacts Skipped:** Artifacts were not uploaded because distribution mode is \`${MODE}\`."
+              echo ""
+            fi
+            echo "## Platform Matrix"
+            echo "| Platform | Result | Version | Package | Filebin URL |"
+            echo "|---|---|---|---|---|"
+            echo "| Shared Rust Core | ${{ needs.rust-core.result }} | workspace | - | - |"
+            echo "| Web (SvelteKit) | ${{ needs.build-web.result }} | ${{ needs.build-web.outputs.version }} | \`${{ needs.build-web.outputs.package_name }}\` | ${{ needs.build-web.outputs.filebin_url }} |"
+            echo "| Android (Flutter + Rust) | ${{ needs.build-android.result }} | ${{ needs.build-android.outputs.version }} | \`${{ needs.build-android.outputs.package_name }}\` | ${{ needs.build-android.outputs.filebin_url }} |"
+            echo "| iOS Unsigned (Flutter + Rust) | ${{ needs.build-ios.result }} | ${{ needs.build-ios.outputs.version }} | \`${{ needs.build-ios.outputs.package_name }}\` | ${{ needs.build-ios.outputs.filebin_url }} |"
+            echo "| Windows (Rust + Slint) | ${{ needs.build-windows.result }} | ${{ needs.build-windows.outputs.version }} | \`${{ needs.build-windows.outputs.package_name }}\` | ${{ needs.build-windows.outputs.filebin_url }} |"
+            echo ""
+            if [ "$USE_FILEBIN" = "true" ]; then
+              echo "> **Note:** Filebin.net provides temporary storage. Download packages promptly. If Filebin returned HTTP 507 (Insufficient Storage), rerun this workflow manually with \`upload_method=artifacts\` or \`both\`."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
-          uploaded=0
-          for f in dist/*; do
-            [ -f "$f" ] || continue
-            curl -fsS \
-              -X POST \
-              -H "Content-Type: application/octet-stream" \
-              --data-binary "@$f" \
-              "https://filebin.net/$BIN/$(basename "$f")"
-            echo "- https://filebin.net/$BIN/$(basename "$f")" >> "$GITHUB_STEP_SUMMARY"
-            uploaded=$((uploaded + 1))
-          done
-
-          if [ "$uploaded" -eq 0 ]; then
-            echo "ERROR: No packages found to upload to Filebin."
-            exit 1
-          fi
-
-      - name: Write platform status summary
+      - name: Enforce all builds and distribution succeeded
         run: |
-          {
-            echo ""
-            echo "## Build Matrix Status"
-            echo "| Job | Result |"
-            echo "|---|---|"
-            echo "| Shared Rust Core | ${{ needs.rust-core.result }} |"
-            echo "| Web (SvelteKit) | ${{ needs.build-web.result }} |"
-            echo "| Android (Flutter + Rust) | ${{ needs.build-android.result }} |"
-            echo "| iOS Unsigned (Flutter + Rust) | ${{ needs.build-ios.result }} |"
-            echo "| Windows (Rust + Slint) | ${{ needs.build-windows.result }} |"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Enforce all builds succeeded
-        run: |
-          if [ "${{ needs.rust-core.result }}" != "success" ] || \
+          if [ "${{ needs.resolve-config.result }}" != "success" ] || \
+             [ "${{ needs.rust-core.result }}" != "success" ] || \
              [ "${{ needs.build-web.result }}" != "success" ] || \
              [ "${{ needs.build-android.result }}" != "success" ] || \
              [ "${{ needs.build-ios.result }}" != "success" ] || \
              [ "${{ needs.build-windows.result }}" != "success" ]; then
-            echo "One or more platform builds failed."
+            echo "ERROR: One or more required build or distribution steps failed."
             exit 1
           fi
