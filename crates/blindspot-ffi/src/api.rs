@@ -1,7 +1,7 @@
 use blindspot_core::{AppInfo, Language};
 use blindspot_instruments::{
-    Instrument, InstrumentCategory, InstrumentRepository, ProvenanceStatus,
-    SampleInstrumentRepository,
+    homepage::canonical_homepage_data, Instrument, InstrumentCategory, InstrumentRepository,
+    ProvenanceStatus, SampleInstrumentRepository,
 };
 
 /// Bilingual string DTO exposed across the Flutter–Rust Bridge.
@@ -73,6 +73,156 @@ pub fn get_instruments() -> Result<Vec<FfiInstrument>, String> {
     let repo = SampleInstrumentRepository::new();
     let list = repo.list_all().map_err(|e| e.to_string())?;
     Ok(list.into_iter().map(map_instrument).collect())
+}
+
+/// Hero section copy DTO exposed to Flutter.
+#[derive(Debug, Clone)]
+pub struct FfiHeroContent {
+    pub eyebrow: FfiLocalizedText,
+    pub title: FfiLocalizedText,
+    pub subtitle: FfiLocalizedText,
+    pub primary_cta: FfiLocalizedText,
+    pub secondary_cta: FfiLocalizedText,
+    pub placard_note: FfiLocalizedText,
+}
+
+/// Organological family DTO exposed to Flutter.
+#[derive(Debug, Clone)]
+pub struct FfiFamilySummary {
+    pub id: String,
+    pub vi_name: String,
+    pub en_name: String,
+    pub hornbostel: String,
+    pub examples: FfiLocalizedText,
+}
+
+/// Cultural region DTO exposed to Flutter.
+#[derive(Debug, Clone)]
+pub struct FfiRegionSummary {
+    pub id: String,
+    pub name: FfiLocalizedText,
+    pub tradition: FfiLocalizedText,
+    pub summary: FfiLocalizedText,
+}
+
+/// Scale interval DTO exposed to Flutter.
+#[derive(Debug, Clone)]
+pub struct FfiScaleInterval {
+    pub label: String,
+    pub ratio: String,
+    pub freq_hz: f64,
+}
+
+/// Music Lab scale preview DTO exposed to Flutter.
+#[derive(Debug, Clone)]
+pub struct FfiScalePreview {
+    pub id: String,
+    pub name: FfiLocalizedText,
+    pub system_note: FfiLocalizedText,
+    pub intervals: Vec<FfiScaleInterval>,
+}
+
+/// AI recognition workflow step DTO exposed to Flutter.
+#[derive(Debug, Clone)]
+pub struct FfiAiWorkflowStep {
+    pub number: String,
+    pub title: FfiLocalizedText,
+    pub body: FfiLocalizedText,
+}
+
+/// Cultural heritage pillar DTO exposed to Flutter.
+#[derive(Debug, Clone)]
+pub struct FfiHeritagePillar {
+    pub numeral: String,
+    pub title: FfiLocalizedText,
+    pub body: FfiLocalizedText,
+}
+
+/// Complete canonical homepage DTO exposed to Flutter.
+#[derive(Debug, Clone)]
+pub struct FfiHomepageData {
+    pub hero: FfiHeroContent,
+    pub families: Vec<FfiFamilySummary>,
+    pub regions: Vec<FfiRegionSummary>,
+    pub scales: Vec<FfiScalePreview>,
+    pub ai_steps: Vec<FfiAiWorkflowStep>,
+    pub heritage_pillars: Vec<FfiHeritagePillar>,
+}
+
+fn map_text(t: blindspot_core::LocalizedText) -> FfiLocalizedText {
+    FfiLocalizedText { vi: t.vi, en: t.en }
+}
+
+/// Returns canonical bilingual homepage content from the shared Rust core.
+pub fn get_homepage_data() -> FfiHomepageData {
+    let data = canonical_homepage_data();
+    FfiHomepageData {
+        hero: FfiHeroContent {
+            eyebrow: map_text(data.hero.eyebrow),
+            title: map_text(data.hero.title),
+            subtitle: map_text(data.hero.subtitle),
+            primary_cta: map_text(data.hero.primary_cta),
+            secondary_cta: map_text(data.hero.secondary_cta),
+            placard_note: map_text(data.hero.placard_note),
+        },
+        families: data
+            .families
+            .into_iter()
+            .map(|f| FfiFamilySummary {
+                id: f.id,
+                vi_name: f.vi_name,
+                en_name: f.en_name,
+                hornbostel: f.hornbostel,
+                examples: map_text(f.examples),
+            })
+            .collect(),
+        regions: data
+            .regions
+            .into_iter()
+            .map(|r| FfiRegionSummary {
+                id: r.id,
+                name: map_text(r.name),
+                tradition: map_text(r.tradition),
+                summary: map_text(r.summary),
+            })
+            .collect(),
+        scales: data
+            .scales
+            .into_iter()
+            .map(|s| FfiScalePreview {
+                id: s.id,
+                name: map_text(s.name),
+                system_note: map_text(s.system_note),
+                intervals: s
+                    .intervals
+                    .into_iter()
+                    .map(|i| FfiScaleInterval {
+                        label: i.label,
+                        ratio: i.ratio,
+                        freq_hz: i.freq_hz,
+                    })
+                    .collect(),
+            })
+            .collect(),
+        ai_steps: data
+            .ai_steps
+            .into_iter()
+            .map(|a| FfiAiWorkflowStep {
+                number: a.number,
+                title: map_text(a.title),
+                body: map_text(a.body),
+            })
+            .collect(),
+        heritage_pillars: data
+            .heritage_pillars
+            .into_iter()
+            .map(|h| FfiHeritagePillar {
+                numeral: h.numeral,
+                title: map_text(h.title),
+                body: map_text(h.body),
+            })
+            .collect(),
+    }
 }
 
 /// Looks up a single instrument by stable ID.

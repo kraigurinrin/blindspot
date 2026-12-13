@@ -1,10 +1,24 @@
 use std::rc::Rc;
 
-use blindspot_core::{AppInfo, Language};
-use blindspot_instruments::{InstrumentRepository, SampleInstrumentRepository};
+use blindspot_core::Language;
+use blindspot_instruments::{
+    homepage::canonical_homepage_data, InstrumentRepository, ProvenanceStatus,
+    SampleInstrumentRepository,
+};
 use slint::{ModelRc, SharedString, VecModel};
 
 slint::include_modules!();
+
+fn provenance_label(status: ProvenanceStatus, lang: Language) -> &'static str {
+    match (status, lang) {
+        (ProvenanceStatus::DevelopmentSample, Language::Vi) => "Mẫu phát triển · Bảo tàng sắp mở",
+        (ProvenanceStatus::DevelopmentSample, Language::En) => "Development Sample · Museum Phase",
+        (ProvenanceStatus::Reviewed, Language::Vi) => "Đã đối chiếu nguồn",
+        (ProvenanceStatus::Reviewed, Language::En) => "Source Reviewed",
+        (ProvenanceStatus::Verified, Language::Vi) => "Đã kiểm chứng",
+        (ProvenanceStatus::Verified, Language::En) => "Verified",
+    }
+}
 
 fn build_cards(lang: Language) -> Result<Vec<InstrumentCardData>, String> {
     let repo = SampleInstrumentRepository::new();
@@ -20,21 +34,124 @@ fn build_cards(lang: Language) -> Result<Vec<InstrumentCardData>, String> {
             region: SharedString::from(item.region.resolve(lang)),
             description: SharedString::from(item.description.resolve(lang)),
             acoustic_highlight: SharedString::from(item.acoustic_highlight.resolve(lang)),
+            provenance_label: SharedString::from(provenance_label(item.provenance, lang)),
         })
         .collect())
 }
 
+fn apply_scale(window: &BlindspotHomeWindow, lang: Language, scale_id: &str) {
+    let data = canonical_homepage_data();
+    let selected = data
+        .scales
+        .iter()
+        .find(|s| s.id == scale_id)
+        .unwrap_or(&data.scales[0]);
+
+    window.set_selected_scale_id(SharedString::from(selected.id.as_str()));
+    window.set_active_scale_note(SharedString::from(selected.system_note.resolve(lang)));
+
+    let intervals: Vec<ScaleIntervalData> = selected
+        .intervals
+        .iter()
+        .map(|iv| ScaleIntervalData {
+            label: SharedString::from(iv.label.as_str()),
+            ratio: SharedString::from(iv.ratio.as_str()),
+            freq_hz: iv.freq_hz as f32,
+            bar_ratio: (iv.freq_hz / 750.0).clamp(0.08, 1.0) as f32,
+        })
+        .collect();
+    window.set_active_intervals(ModelRc::from(Rc::new(VecModel::from(intervals))));
+}
+
 fn apply_state(window: &BlindspotHomeWindow, lang: Language) {
-    let info = AppInfo::default();
+    let data = canonical_homepage_data();
     window.set_current_lang(SharedString::from(lang.code()));
-    window.set_app_tagline(SharedString::from(info.tagline.resolve(lang)));
+
+    window.set_hero_eyebrow(SharedString::from(data.hero.eyebrow.resolve(lang)));
+    window.set_hero_title(SharedString::from(data.hero.title.resolve(lang)));
+    window.set_hero_subtitle(SharedString::from(data.hero.subtitle.resolve(lang)));
+    window.set_hero_primary_cta(SharedString::from(data.hero.primary_cta.resolve(lang)));
+    window.set_hero_secondary_cta(SharedString::from(data.hero.secondary_cta.resolve(lang)));
+    window.set_hero_placard_note(SharedString::from(data.hero.placard_note.resolve(lang)));
     window.set_is_loading(false);
+
+    let families: Vec<FamilyCardData> = data
+        .families
+        .iter()
+        .map(|f| FamilyCardData {
+            hornbostel: SharedString::from(f.hornbostel.as_str()),
+            title: SharedString::from(match lang {
+                Language::Vi => f.vi_name.as_str(),
+                Language::En => f.en_name.as_str(),
+            }),
+            subtitle: SharedString::from(match lang {
+                Language::Vi => f.en_name.as_str(),
+                Language::En => f.vi_name.as_str(),
+            }),
+            examples: SharedString::from(f.examples.resolve(lang)),
+        })
+        .collect();
+    window.set_families(ModelRc::from(Rc::new(VecModel::from(families))));
+
+    let regions: Vec<RegionCardData> = data
+        .regions
+        .iter()
+        .map(|r| RegionCardData {
+            tradition: SharedString::from(r.tradition.resolve(lang)),
+            title: SharedString::from(r.name.resolve(lang)),
+            summary: SharedString::from(r.summary.resolve(lang)),
+        })
+        .collect();
+    window.set_regions(ModelRc::from(Rc::new(VecModel::from(regions))));
+
+    let scales: Vec<ScalePreviewData> = data
+        .scales
+        .iter()
+        .map(|s| ScalePreviewData {
+            id: SharedString::from(s.id.as_str()),
+            name: SharedString::from(s.name.resolve(lang)),
+            system_note: SharedString::from(s.system_note.resolve(lang)),
+        })
+        .collect();
+    window.set_scales(ModelRc::from(Rc::new(VecModel::from(scales))));
+
+    let active_scale = window.get_selected_scale_id();
+    apply_scale(
+        window,
+        lang,
+        if active_scale.is_empty() {
+            "hoi-bac"
+        } else {
+            active_scale.as_str()
+        },
+    );
+
+    let ai_steps: Vec<AiStepData> = data
+        .ai_steps
+        .iter()
+        .map(|a| AiStepData {
+            number: SharedString::from(a.number.as_str()),
+            title: SharedString::from(a.title.resolve(lang)),
+            body: SharedString::from(a.body.resolve(lang)),
+        })
+        .collect();
+    window.set_ai_steps(ModelRc::from(Rc::new(VecModel::from(ai_steps))));
+
+    let pillars: Vec<HeritagePillarData> = data
+        .heritage_pillars
+        .iter()
+        .map(|p| HeritagePillarData {
+            numeral: SharedString::from(p.numeral.as_str()),
+            title: SharedString::from(p.title.resolve(lang)),
+            body: SharedString::from(p.body.resolve(lang)),
+        })
+        .collect();
+    window.set_heritage_pillars(ModelRc::from(Rc::new(VecModel::from(pillars))));
 
     match build_cards(lang) {
         Ok(cards) => {
             window.set_error_message(SharedString::from(""));
-            let model = Rc::new(VecModel::from(cards));
-            window.set_instruments(ModelRc::from(model));
+            window.set_instruments(ModelRc::from(Rc::new(VecModel::from(cards))));
         }
         Err(err) => {
             window.set_error_message(SharedString::from(err));
@@ -65,7 +182,38 @@ fn main() -> Result<(), slint::PlatformError> {
     let weak_select = window.as_weak();
     window.on_select_instrument(move |id| {
         if let Some(win) = weak_select.upgrade() {
+            let lang = Language::from_code(win.get_current_lang().as_str()).unwrap_or(Language::Vi);
+            let repo = SampleInstrumentRepository::new();
+            if let Ok(item) = repo.find_by_id(id.as_str()) {
+                let msg = match lang {
+                    Language::Vi => format!(
+                        "Đã chọn: {} ({}) — Trang chi tiết Bảo tàng Số sẽ mở ở giai đoạn tiếp theo.",
+                        item.name.vi, item.catalog_code
+                    ),
+                    Language::En => format!(
+                        "Selected: {} ({}) — Full Digital Museum detail page arrives in the next phase.",
+                        item.name.en, item.catalog_code
+                    ),
+                };
+                win.set_selected_instrument_summary(SharedString::from(msg));
+            }
             win.set_selected_instrument_id(id);
+        }
+    });
+
+    let weak_scale = window.as_weak();
+    window.on_select_scale(move |scale_id| {
+        if let Some(win) = weak_scale.upgrade() {
+            let lang = Language::from_code(win.get_current_lang().as_str()).unwrap_or(Language::Vi);
+            apply_scale(&win, lang, scale_id.as_str());
+        }
+    });
+
+    let weak_nav = window.as_weak();
+    window.on_navigate_section(move |_section| {
+        if let Some(_win) = weak_nav.upgrade() {
+            // Section navigation is handled natively via the scrollable window;
+            // future phases will route to dedicated sub-views.
         }
     });
 
@@ -77,7 +225,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn builds_bilingual_cards_from_shared_core() {
+    fn builds_canonical_bilingual_cards_and_sections() {
         let vi_cards = build_cards(Language::Vi).expect("VI cards should load");
         let en_cards = build_cards(Language::En).expect("EN cards should load");
         assert_eq!(vi_cards.len(), 4);
@@ -85,5 +233,12 @@ mod tests {
         assert_eq!(vi_cards[0].id.as_str(), "dan-bau");
         assert_eq!(vi_cards[0].category_label.as_str(), "Bộ Dây");
         assert_eq!(en_cards[0].category_label.as_str(), "Chordophones");
+
+        let home = canonical_homepage_data();
+        assert_eq!(home.families.len(), 4);
+        assert_eq!(home.regions.len(), 4);
+        assert_eq!(home.scales.len(), 3);
+        assert_eq!(home.ai_steps.len(), 3);
+        assert_eq!(home.heritage_pillars.len(), 3);
     }
 }

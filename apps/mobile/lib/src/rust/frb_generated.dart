@@ -68,7 +68,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.11.1';
 
   @override
-  int get rustContentHash => 1689893718;
+  int get rustContentHash => -595904670;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -80,6 +80,8 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 
 abstract class RustLibApi extends BaseApi {
   Future<FfiAppInfo> crateApiGetAppInfo();
+
+  Future<FfiHomepageData> crateApiGetHomepageData();
 
   Future<FfiInstrument> crateApiGetInstrumentById({required String id});
 
@@ -120,13 +122,36 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<FfiHomepageData> crateApiGetHomepageData() {
+    return handler.executeNormal(NormalTask(
+      callFfi: (port_) {
+        final serializer = SseSerializer(generalizedFrbRustBinding);
+        pdeCallFfi(generalizedFrbRustBinding, serializer,
+            funcId: 2, port: port_);
+      },
+      codec: SseCodec(
+        decodeSuccessData: sse_decode_ffi_homepage_data,
+        decodeErrorData: null,
+      ),
+      constMeta: kCrateApiGetHomepageDataConstMeta,
+      argValues: [],
+      apiImpl: this,
+    ));
+  }
+
+  TaskConstMeta get kCrateApiGetHomepageDataConstMeta => const TaskConstMeta(
+        debugName: "get_homepage_data",
+        argNames: [],
+      );
+
+  @override
   Future<FfiInstrument> crateApiGetInstrumentById({required String id}) {
     return handler.executeNormal(NormalTask(
       callFfi: (port_) {
         final serializer = SseSerializer(generalizedFrbRustBinding);
         sse_encode_String(id, serializer);
         pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 2, port: port_);
+            funcId: 3, port: port_);
       },
       codec: SseCodec(
         decodeSuccessData: sse_decode_ffi_instrument,
@@ -149,7 +174,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       callFfi: (port_) {
         final serializer = SseSerializer(generalizedFrbRustBinding);
         pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 3, port: port_);
+            funcId: 4, port: port_);
       },
       codec: SseCodec(
         decodeSuccessData: sse_decode_list_ffi_instrument,
@@ -172,7 +197,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       callFfi: (port_) {
         final serializer = SseSerializer(generalizedFrbRustBinding);
         pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 4, port: port_);
+            funcId: 5, port: port_);
       },
       codec: SseCodec(
         decodeSuccessData: sse_decode_list_ffi_language_option,
@@ -197,6 +222,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  double dco_decode_f_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as double;
+  }
+
+  @protected
+  FfiAiWorkflowStep dco_decode_ffi_ai_workflow_step(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return FfiAiWorkflowStep(
+      number: dco_decode_String(arr[0]),
+      title: dco_decode_ffi_localized_text(arr[1]),
+      body: dco_decode_ffi_localized_text(arr[2]),
+    );
+  }
+
+  @protected
   FfiAppInfo dco_decode_ffi_app_info(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -207,6 +251,66 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       version: dco_decode_String(arr[1]),
       tagline: dco_decode_ffi_localized_text(arr[2]),
       defaultLanguageCode: dco_decode_String(arr[3]),
+    );
+  }
+
+  @protected
+  FfiFamilySummary dco_decode_ffi_family_summary(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return FfiFamilySummary(
+      id: dco_decode_String(arr[0]),
+      viName: dco_decode_String(arr[1]),
+      enName: dco_decode_String(arr[2]),
+      hornbostel: dco_decode_String(arr[3]),
+      examples: dco_decode_ffi_localized_text(arr[4]),
+    );
+  }
+
+  @protected
+  FfiHeritagePillar dco_decode_ffi_heritage_pillar(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return FfiHeritagePillar(
+      numeral: dco_decode_String(arr[0]),
+      title: dco_decode_ffi_localized_text(arr[1]),
+      body: dco_decode_ffi_localized_text(arr[2]),
+    );
+  }
+
+  @protected
+  FfiHeroContent dco_decode_ffi_hero_content(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return FfiHeroContent(
+      eyebrow: dco_decode_ffi_localized_text(arr[0]),
+      title: dco_decode_ffi_localized_text(arr[1]),
+      subtitle: dco_decode_ffi_localized_text(arr[2]),
+      primaryCta: dco_decode_ffi_localized_text(arr[3]),
+      secondaryCta: dco_decode_ffi_localized_text(arr[4]),
+      placardNote: dco_decode_ffi_localized_text(arr[5]),
+    );
+  }
+
+  @protected
+  FfiHomepageData dco_decode_ffi_homepage_data(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return FfiHomepageData(
+      hero: dco_decode_ffi_hero_content(arr[0]),
+      families: dco_decode_list_ffi_family_summary(arr[1]),
+      regions: dco_decode_list_ffi_region_summary(arr[2]),
+      scales: dco_decode_list_ffi_scale_preview(arr[3]),
+      aiSteps: dco_decode_list_ffi_ai_workflow_step(arr[4]),
+      heritagePillars: dco_decode_list_ffi_heritage_pillar(arr[5]),
     );
   }
 
@@ -256,6 +360,65 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  FfiRegionSummary dco_decode_ffi_region_summary(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return FfiRegionSummary(
+      id: dco_decode_String(arr[0]),
+      name: dco_decode_ffi_localized_text(arr[1]),
+      tradition: dco_decode_ffi_localized_text(arr[2]),
+      summary: dco_decode_ffi_localized_text(arr[3]),
+    );
+  }
+
+  @protected
+  FfiScaleInterval dco_decode_ffi_scale_interval(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return FfiScaleInterval(
+      label: dco_decode_String(arr[0]),
+      ratio: dco_decode_String(arr[1]),
+      freqHz: dco_decode_f_64(arr[2]),
+    );
+  }
+
+  @protected
+  FfiScalePreview dco_decode_ffi_scale_preview(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return FfiScalePreview(
+      id: dco_decode_String(arr[0]),
+      name: dco_decode_ffi_localized_text(arr[1]),
+      systemNote: dco_decode_ffi_localized_text(arr[2]),
+      intervals: dco_decode_list_ffi_scale_interval(arr[3]),
+    );
+  }
+
+  @protected
+  List<FfiAiWorkflowStep> dco_decode_list_ffi_ai_workflow_step(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_ffi_ai_workflow_step).toList();
+  }
+
+  @protected
+  List<FfiFamilySummary> dco_decode_list_ffi_family_summary(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_ffi_family_summary).toList();
+  }
+
+  @protected
+  List<FfiHeritagePillar> dco_decode_list_ffi_heritage_pillar(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_ffi_heritage_pillar).toList();
+  }
+
+  @protected
   List<FfiInstrument> dco_decode_list_ffi_instrument(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_ffi_instrument).toList();
@@ -265,6 +428,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<FfiLanguageOption> dco_decode_list_ffi_language_option(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_ffi_language_option).toList();
+  }
+
+  @protected
+  List<FfiRegionSummary> dco_decode_list_ffi_region_summary(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_ffi_region_summary).toList();
+  }
+
+  @protected
+  List<FfiScaleInterval> dco_decode_list_ffi_scale_interval(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_ffi_scale_interval).toList();
+  }
+
+  @protected
+  List<FfiScalePreview> dco_decode_list_ffi_scale_preview(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_ffi_scale_preview).toList();
   }
 
   @protected
@@ -293,6 +474,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  double sse_decode_f_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getFloat64();
+  }
+
+  @protected
+  FfiAiWorkflowStep sse_decode_ffi_ai_workflow_step(
+      SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_number = sse_decode_String(deserializer);
+    var var_title = sse_decode_ffi_localized_text(deserializer);
+    var var_body = sse_decode_ffi_localized_text(deserializer);
+    return FfiAiWorkflowStep(
+        number: var_number, title: var_title, body: var_body);
+  }
+
+  @protected
   FfiAppInfo sse_decode_ffi_app_info(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_name = sse_decode_String(deserializer);
@@ -304,6 +502,69 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         version: var_version,
         tagline: var_tagline,
         defaultLanguageCode: var_defaultLanguageCode);
+  }
+
+  @protected
+  FfiFamilySummary sse_decode_ffi_family_summary(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_String(deserializer);
+    var var_viName = sse_decode_String(deserializer);
+    var var_enName = sse_decode_String(deserializer);
+    var var_hornbostel = sse_decode_String(deserializer);
+    var var_examples = sse_decode_ffi_localized_text(deserializer);
+    return FfiFamilySummary(
+        id: var_id,
+        viName: var_viName,
+        enName: var_enName,
+        hornbostel: var_hornbostel,
+        examples: var_examples);
+  }
+
+  @protected
+  FfiHeritagePillar sse_decode_ffi_heritage_pillar(
+      SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_numeral = sse_decode_String(deserializer);
+    var var_title = sse_decode_ffi_localized_text(deserializer);
+    var var_body = sse_decode_ffi_localized_text(deserializer);
+    return FfiHeritagePillar(
+        numeral: var_numeral, title: var_title, body: var_body);
+  }
+
+  @protected
+  FfiHeroContent sse_decode_ffi_hero_content(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_eyebrow = sse_decode_ffi_localized_text(deserializer);
+    var var_title = sse_decode_ffi_localized_text(deserializer);
+    var var_subtitle = sse_decode_ffi_localized_text(deserializer);
+    var var_primaryCta = sse_decode_ffi_localized_text(deserializer);
+    var var_secondaryCta = sse_decode_ffi_localized_text(deserializer);
+    var var_placardNote = sse_decode_ffi_localized_text(deserializer);
+    return FfiHeroContent(
+        eyebrow: var_eyebrow,
+        title: var_title,
+        subtitle: var_subtitle,
+        primaryCta: var_primaryCta,
+        secondaryCta: var_secondaryCta,
+        placardNote: var_placardNote);
+  }
+
+  @protected
+  FfiHomepageData sse_decode_ffi_homepage_data(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_hero = sse_decode_ffi_hero_content(deserializer);
+    var var_families = sse_decode_list_ffi_family_summary(deserializer);
+    var var_regions = sse_decode_list_ffi_region_summary(deserializer);
+    var var_scales = sse_decode_list_ffi_scale_preview(deserializer);
+    var var_aiSteps = sse_decode_list_ffi_ai_workflow_step(deserializer);
+    var var_heritagePillars = sse_decode_list_ffi_heritage_pillar(deserializer);
+    return FfiHomepageData(
+        hero: var_hero,
+        families: var_families,
+        regions: var_regions,
+        scales: var_scales,
+        aiSteps: var_aiSteps,
+        heritagePillars: var_heritagePillars);
   }
 
   @protected
@@ -352,6 +613,83 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  FfiRegionSummary sse_decode_ffi_region_summary(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_String(deserializer);
+    var var_name = sse_decode_ffi_localized_text(deserializer);
+    var var_tradition = sse_decode_ffi_localized_text(deserializer);
+    var var_summary = sse_decode_ffi_localized_text(deserializer);
+    return FfiRegionSummary(
+        id: var_id,
+        name: var_name,
+        tradition: var_tradition,
+        summary: var_summary);
+  }
+
+  @protected
+  FfiScaleInterval sse_decode_ffi_scale_interval(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_label = sse_decode_String(deserializer);
+    var var_ratio = sse_decode_String(deserializer);
+    var var_freqHz = sse_decode_f_64(deserializer);
+    return FfiScaleInterval(
+        label: var_label, ratio: var_ratio, freqHz: var_freqHz);
+  }
+
+  @protected
+  FfiScalePreview sse_decode_ffi_scale_preview(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_String(deserializer);
+    var var_name = sse_decode_ffi_localized_text(deserializer);
+    var var_systemNote = sse_decode_ffi_localized_text(deserializer);
+    var var_intervals = sse_decode_list_ffi_scale_interval(deserializer);
+    return FfiScalePreview(
+        id: var_id,
+        name: var_name,
+        systemNote: var_systemNote,
+        intervals: var_intervals);
+  }
+
+  @protected
+  List<FfiAiWorkflowStep> sse_decode_list_ffi_ai_workflow_step(
+      SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <FfiAiWorkflowStep>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_ffi_ai_workflow_step(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<FfiFamilySummary> sse_decode_list_ffi_family_summary(
+      SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <FfiFamilySummary>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_ffi_family_summary(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<FfiHeritagePillar> sse_decode_list_ffi_heritage_pillar(
+      SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <FfiHeritagePillar>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_ffi_heritage_pillar(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<FfiInstrument> sse_decode_list_ffi_instrument(
       SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -373,6 +711,45 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <FfiLanguageOption>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_ffi_language_option(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<FfiRegionSummary> sse_decode_list_ffi_region_summary(
+      SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <FfiRegionSummary>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_ffi_region_summary(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<FfiScaleInterval> sse_decode_list_ffi_scale_interval(
+      SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <FfiScaleInterval>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_ffi_scale_interval(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<FfiScalePreview> sse_decode_list_ffi_scale_preview(
+      SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <FfiScalePreview>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_ffi_scale_preview(deserializer));
     }
     return ans_;
   }
@@ -414,12 +791,71 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_f_64(double self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putFloat64(self);
+  }
+
+  @protected
+  void sse_encode_ffi_ai_workflow_step(
+      FfiAiWorkflowStep self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.number, serializer);
+    sse_encode_ffi_localized_text(self.title, serializer);
+    sse_encode_ffi_localized_text(self.body, serializer);
+  }
+
+  @protected
   void sse_encode_ffi_app_info(FfiAppInfo self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.name, serializer);
     sse_encode_String(self.version, serializer);
     sse_encode_ffi_localized_text(self.tagline, serializer);
     sse_encode_String(self.defaultLanguageCode, serializer);
+  }
+
+  @protected
+  void sse_encode_ffi_family_summary(
+      FfiFamilySummary self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.id, serializer);
+    sse_encode_String(self.viName, serializer);
+    sse_encode_String(self.enName, serializer);
+    sse_encode_String(self.hornbostel, serializer);
+    sse_encode_ffi_localized_text(self.examples, serializer);
+  }
+
+  @protected
+  void sse_encode_ffi_heritage_pillar(
+      FfiHeritagePillar self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.numeral, serializer);
+    sse_encode_ffi_localized_text(self.title, serializer);
+    sse_encode_ffi_localized_text(self.body, serializer);
+  }
+
+  @protected
+  void sse_encode_ffi_hero_content(
+      FfiHeroContent self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_ffi_localized_text(self.eyebrow, serializer);
+    sse_encode_ffi_localized_text(self.title, serializer);
+    sse_encode_ffi_localized_text(self.subtitle, serializer);
+    sse_encode_ffi_localized_text(self.primaryCta, serializer);
+    sse_encode_ffi_localized_text(self.secondaryCta, serializer);
+    sse_encode_ffi_localized_text(self.placardNote, serializer);
+  }
+
+  @protected
+  void sse_encode_ffi_homepage_data(
+      FfiHomepageData self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_ffi_hero_content(self.hero, serializer);
+    sse_encode_list_ffi_family_summary(self.families, serializer);
+    sse_encode_list_ffi_region_summary(self.regions, serializer);
+    sse_encode_list_ffi_scale_preview(self.scales, serializer);
+    sse_encode_list_ffi_ai_workflow_step(self.aiSteps, serializer);
+    sse_encode_list_ffi_heritage_pillar(self.heritagePillars, serializer);
   }
 
   @protected
@@ -455,6 +891,65 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_ffi_region_summary(
+      FfiRegionSummary self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.id, serializer);
+    sse_encode_ffi_localized_text(self.name, serializer);
+    sse_encode_ffi_localized_text(self.tradition, serializer);
+    sse_encode_ffi_localized_text(self.summary, serializer);
+  }
+
+  @protected
+  void sse_encode_ffi_scale_interval(
+      FfiScaleInterval self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.label, serializer);
+    sse_encode_String(self.ratio, serializer);
+    sse_encode_f_64(self.freqHz, serializer);
+  }
+
+  @protected
+  void sse_encode_ffi_scale_preview(
+      FfiScalePreview self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.id, serializer);
+    sse_encode_ffi_localized_text(self.name, serializer);
+    sse_encode_ffi_localized_text(self.systemNote, serializer);
+    sse_encode_list_ffi_scale_interval(self.intervals, serializer);
+  }
+
+  @protected
+  void sse_encode_list_ffi_ai_workflow_step(
+      List<FfiAiWorkflowStep> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_ffi_ai_workflow_step(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_ffi_family_summary(
+      List<FfiFamilySummary> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_ffi_family_summary(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_ffi_heritage_pillar(
+      List<FfiHeritagePillar> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_ffi_heritage_pillar(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_ffi_instrument(
       List<FfiInstrument> self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -471,6 +966,36 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_ffi_language_option(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_ffi_region_summary(
+      List<FfiRegionSummary> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_ffi_region_summary(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_ffi_scale_interval(
+      List<FfiScaleInterval> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_ffi_scale_interval(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_ffi_scale_preview(
+      List<FfiScalePreview> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_ffi_scale_preview(item, serializer);
     }
   }
 

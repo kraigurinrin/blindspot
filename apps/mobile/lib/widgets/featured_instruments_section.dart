@@ -105,6 +105,21 @@ class FeaturedInstrumentsSection extends StatelessWidget {
                     ],
                   ),
                 )
+              else if (instruments.isEmpty)
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: BlindspotColors.bgPaper,
+                    border: Border.all(color: BlindspotColors.borderHairline),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(
+                    locale == AppLocale.vi
+                        ? 'Chưa có hiện vật nào.'
+                        : 'No instruments available.',
+                    style: const TextStyle(color: BlindspotColors.inkSecondary),
+                  ),
+                )
               else
                 LayoutBuilder(
                   builder: (context, constraints) {

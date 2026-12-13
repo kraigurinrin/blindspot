@@ -6,8 +6,8 @@
 import 'frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `map_instrument`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`
+// These functions are ignored because they are not marked as `pub`: `map_instrument`, `map_text`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// Returns application metadata from the shared Rust core.
 Future<FfiAppInfo> getAppInfo() => RustLib.instance.api.crateApiGetAppInfo();
@@ -20,9 +20,38 @@ Future<List<FfiLanguageOption>> getSupportedLanguages() =>
 Future<List<FfiInstrument>> getInstruments() =>
     RustLib.instance.api.crateApiGetInstruments();
 
+/// Returns canonical bilingual homepage content from the shared Rust core.
+Future<FfiHomepageData> getHomepageData() =>
+    RustLib.instance.api.crateApiGetHomepageData();
+
 /// Looks up a single instrument by stable ID.
 Future<FfiInstrument> getInstrumentById({required String id}) =>
     RustLib.instance.api.crateApiGetInstrumentById(id: id);
+
+/// AI recognition workflow step DTO exposed to Flutter.
+class FfiAiWorkflowStep {
+  final String number;
+  final FfiLocalizedText title;
+  final FfiLocalizedText body;
+
+  const FfiAiWorkflowStep({
+    required this.number,
+    required this.title,
+    required this.body,
+  });
+
+  @override
+  int get hashCode => number.hashCode ^ title.hashCode ^ body.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FfiAiWorkflowStep &&
+          runtimeType == other.runtimeType &&
+          number == other.number &&
+          title == other.title &&
+          body == other.body;
+}
 
 /// Application metadata DTO exposed to Flutter.
 class FfiAppInfo {
@@ -54,6 +83,147 @@ class FfiAppInfo {
           version == other.version &&
           tagline == other.tagline &&
           defaultLanguageCode == other.defaultLanguageCode;
+}
+
+/// Organological family DTO exposed to Flutter.
+class FfiFamilySummary {
+  final String id;
+  final String viName;
+  final String enName;
+  final String hornbostel;
+  final FfiLocalizedText examples;
+
+  const FfiFamilySummary({
+    required this.id,
+    required this.viName,
+    required this.enName,
+    required this.hornbostel,
+    required this.examples,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      viName.hashCode ^
+      enName.hashCode ^
+      hornbostel.hashCode ^
+      examples.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FfiFamilySummary &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          viName == other.viName &&
+          enName == other.enName &&
+          hornbostel == other.hornbostel &&
+          examples == other.examples;
+}
+
+/// Cultural heritage pillar DTO exposed to Flutter.
+class FfiHeritagePillar {
+  final String numeral;
+  final FfiLocalizedText title;
+  final FfiLocalizedText body;
+
+  const FfiHeritagePillar({
+    required this.numeral,
+    required this.title,
+    required this.body,
+  });
+
+  @override
+  int get hashCode => numeral.hashCode ^ title.hashCode ^ body.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FfiHeritagePillar &&
+          runtimeType == other.runtimeType &&
+          numeral == other.numeral &&
+          title == other.title &&
+          body == other.body;
+}
+
+/// Hero section copy DTO exposed to Flutter.
+class FfiHeroContent {
+  final FfiLocalizedText eyebrow;
+  final FfiLocalizedText title;
+  final FfiLocalizedText subtitle;
+  final FfiLocalizedText primaryCta;
+  final FfiLocalizedText secondaryCta;
+  final FfiLocalizedText placardNote;
+
+  const FfiHeroContent({
+    required this.eyebrow,
+    required this.title,
+    required this.subtitle,
+    required this.primaryCta,
+    required this.secondaryCta,
+    required this.placardNote,
+  });
+
+  @override
+  int get hashCode =>
+      eyebrow.hashCode ^
+      title.hashCode ^
+      subtitle.hashCode ^
+      primaryCta.hashCode ^
+      secondaryCta.hashCode ^
+      placardNote.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FfiHeroContent &&
+          runtimeType == other.runtimeType &&
+          eyebrow == other.eyebrow &&
+          title == other.title &&
+          subtitle == other.subtitle &&
+          primaryCta == other.primaryCta &&
+          secondaryCta == other.secondaryCta &&
+          placardNote == other.placardNote;
+}
+
+/// Complete canonical homepage DTO exposed to Flutter.
+class FfiHomepageData {
+  final FfiHeroContent hero;
+  final List<FfiFamilySummary> families;
+  final List<FfiRegionSummary> regions;
+  final List<FfiScalePreview> scales;
+  final List<FfiAiWorkflowStep> aiSteps;
+  final List<FfiHeritagePillar> heritagePillars;
+
+  const FfiHomepageData({
+    required this.hero,
+    required this.families,
+    required this.regions,
+    required this.scales,
+    required this.aiSteps,
+    required this.heritagePillars,
+  });
+
+  @override
+  int get hashCode =>
+      hero.hashCode ^
+      families.hashCode ^
+      regions.hashCode ^
+      scales.hashCode ^
+      aiSteps.hashCode ^
+      heritagePillars.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FfiHomepageData &&
+          runtimeType == other.runtimeType &&
+          hero == other.hero &&
+          families == other.families &&
+          regions == other.regions &&
+          scales == other.scales &&
+          aiSteps == other.aiSteps &&
+          heritagePillars == other.heritagePillars;
 }
 
 /// Instrument record DTO exposed to Flutter without coupling UI to internal Rust structs.
@@ -158,4 +328,87 @@ class FfiLocalizedText {
           runtimeType == other.runtimeType &&
           vi == other.vi &&
           en == other.en;
+}
+
+/// Cultural region DTO exposed to Flutter.
+class FfiRegionSummary {
+  final String id;
+  final FfiLocalizedText name;
+  final FfiLocalizedText tradition;
+  final FfiLocalizedText summary;
+
+  const FfiRegionSummary({
+    required this.id,
+    required this.name,
+    required this.tradition,
+    required this.summary,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ name.hashCode ^ tradition.hashCode ^ summary.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FfiRegionSummary &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          tradition == other.tradition &&
+          summary == other.summary;
+}
+
+/// Scale interval DTO exposed to Flutter.
+class FfiScaleInterval {
+  final String label;
+  final String ratio;
+  final double freqHz;
+
+  const FfiScaleInterval({
+    required this.label,
+    required this.ratio,
+    required this.freqHz,
+  });
+
+  @override
+  int get hashCode => label.hashCode ^ ratio.hashCode ^ freqHz.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FfiScaleInterval &&
+          runtimeType == other.runtimeType &&
+          label == other.label &&
+          ratio == other.ratio &&
+          freqHz == other.freqHz;
+}
+
+/// Music Lab scale preview DTO exposed to Flutter.
+class FfiScalePreview {
+  final String id;
+  final FfiLocalizedText name;
+  final FfiLocalizedText systemNote;
+  final List<FfiScaleInterval> intervals;
+
+  const FfiScalePreview({
+    required this.id,
+    required this.name,
+    required this.systemNote,
+    required this.intervals,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ name.hashCode ^ systemNote.hashCode ^ intervals.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FfiScalePreview &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          systemNote == other.systemNote &&
+          intervals == other.intervals;
 }

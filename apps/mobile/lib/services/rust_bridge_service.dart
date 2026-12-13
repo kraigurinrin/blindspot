@@ -6,6 +6,7 @@ import '../src/rust/frb_generated.dart';
 abstract class BlindspotCoreGateway {
   Future<rust_api.FfiAppInfo> fetchAppInfo();
   Future<List<rust_api.FfiLanguageOption>> fetchSupportedLanguages();
+  Future<rust_api.FfiHomepageData> fetchHomepageData();
   Future<List<FeaturedInstrument>> fetchInstruments();
   Future<FeaturedInstrument> fetchInstrumentById(String id);
 }
@@ -22,6 +23,10 @@ class FrbBlindspotGateway implements BlindspotCoreGateway {
   @override
   Future<List<rust_api.FfiLanguageOption>> fetchSupportedLanguages() =>
       rust_api.getSupportedLanguages();
+
+  @override
+  Future<rust_api.FfiHomepageData> fetchHomepageData() =>
+      rust_api.getHomepageData();
 
   @override
   Future<List<FeaturedInstrument>> fetchInstruments() async {

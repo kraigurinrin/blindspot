@@ -37,7 +37,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.11.1";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1689893718;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -595904670;
 
 // Section: executor
 
@@ -71,6 +71,38 @@ fn wire__crate__api__get_app_info_impl(
             move |context| {
                 transform_result_sse::<_, ()>((move || {
                     let output_ok = Result::<_, ()>::Ok(crate::api::get_app_info())?;
+                    Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__get_homepage_data_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "get_homepage_data",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Result::<_, ()>::Ok(crate::api::get_homepage_data())?;
                     Ok(output_ok)
                 })())
             }
@@ -185,6 +217,27 @@ impl SseDecode for String {
     }
 }
 
+impl SseDecode for f64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_f64::<NativeEndian>().unwrap()
+    }
+}
+
+impl SseDecode for crate::api::FfiAiWorkflowStep {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_number = <String>::sse_decode(deserializer);
+        let mut var_title = <crate::api::FfiLocalizedText>::sse_decode(deserializer);
+        let mut var_body = <crate::api::FfiLocalizedText>::sse_decode(deserializer);
+        return crate::api::FfiAiWorkflowStep {
+            number: var_number,
+            title: var_title,
+            body: var_body,
+        };
+    }
+}
+
 impl SseDecode for crate::api::FfiAppInfo {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -197,6 +250,79 @@ impl SseDecode for crate::api::FfiAppInfo {
             version: var_version,
             tagline: var_tagline,
             default_language_code: var_defaultLanguageCode,
+        };
+    }
+}
+
+impl SseDecode for crate::api::FfiFamilySummary {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_viName = <String>::sse_decode(deserializer);
+        let mut var_enName = <String>::sse_decode(deserializer);
+        let mut var_hornbostel = <String>::sse_decode(deserializer);
+        let mut var_examples = <crate::api::FfiLocalizedText>::sse_decode(deserializer);
+        return crate::api::FfiFamilySummary {
+            id: var_id,
+            vi_name: var_viName,
+            en_name: var_enName,
+            hornbostel: var_hornbostel,
+            examples: var_examples,
+        };
+    }
+}
+
+impl SseDecode for crate::api::FfiHeritagePillar {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_numeral = <String>::sse_decode(deserializer);
+        let mut var_title = <crate::api::FfiLocalizedText>::sse_decode(deserializer);
+        let mut var_body = <crate::api::FfiLocalizedText>::sse_decode(deserializer);
+        return crate::api::FfiHeritagePillar {
+            numeral: var_numeral,
+            title: var_title,
+            body: var_body,
+        };
+    }
+}
+
+impl SseDecode for crate::api::FfiHeroContent {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_eyebrow = <crate::api::FfiLocalizedText>::sse_decode(deserializer);
+        let mut var_title = <crate::api::FfiLocalizedText>::sse_decode(deserializer);
+        let mut var_subtitle = <crate::api::FfiLocalizedText>::sse_decode(deserializer);
+        let mut var_primaryCta = <crate::api::FfiLocalizedText>::sse_decode(deserializer);
+        let mut var_secondaryCta = <crate::api::FfiLocalizedText>::sse_decode(deserializer);
+        let mut var_placardNote = <crate::api::FfiLocalizedText>::sse_decode(deserializer);
+        return crate::api::FfiHeroContent {
+            eyebrow: var_eyebrow,
+            title: var_title,
+            subtitle: var_subtitle,
+            primary_cta: var_primaryCta,
+            secondary_cta: var_secondaryCta,
+            placard_note: var_placardNote,
+        };
+    }
+}
+
+impl SseDecode for crate::api::FfiHomepageData {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_hero = <crate::api::FfiHeroContent>::sse_decode(deserializer);
+        let mut var_families = <Vec<crate::api::FfiFamilySummary>>::sse_decode(deserializer);
+        let mut var_regions = <Vec<crate::api::FfiRegionSummary>>::sse_decode(deserializer);
+        let mut var_scales = <Vec<crate::api::FfiScalePreview>>::sse_decode(deserializer);
+        let mut var_aiSteps = <Vec<crate::api::FfiAiWorkflowStep>>::sse_decode(deserializer);
+        let mut var_heritagePillars =
+            <Vec<crate::api::FfiHeritagePillar>>::sse_decode(deserializer);
+        return crate::api::FfiHomepageData {
+            hero: var_hero,
+            families: var_families,
+            regions: var_regions,
+            scales: var_scales,
+            ai_steps: var_aiSteps,
+            heritage_pillars: var_heritagePillars,
         };
     }
 }
@@ -255,6 +381,88 @@ impl SseDecode for crate::api::FfiLocalizedText {
     }
 }
 
+impl SseDecode for crate::api::FfiRegionSummary {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_name = <crate::api::FfiLocalizedText>::sse_decode(deserializer);
+        let mut var_tradition = <crate::api::FfiLocalizedText>::sse_decode(deserializer);
+        let mut var_summary = <crate::api::FfiLocalizedText>::sse_decode(deserializer);
+        return crate::api::FfiRegionSummary {
+            id: var_id,
+            name: var_name,
+            tradition: var_tradition,
+            summary: var_summary,
+        };
+    }
+}
+
+impl SseDecode for crate::api::FfiScaleInterval {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_label = <String>::sse_decode(deserializer);
+        let mut var_ratio = <String>::sse_decode(deserializer);
+        let mut var_freqHz = <f64>::sse_decode(deserializer);
+        return crate::api::FfiScaleInterval {
+            label: var_label,
+            ratio: var_ratio,
+            freq_hz: var_freqHz,
+        };
+    }
+}
+
+impl SseDecode for crate::api::FfiScalePreview {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_name = <crate::api::FfiLocalizedText>::sse_decode(deserializer);
+        let mut var_systemNote = <crate::api::FfiLocalizedText>::sse_decode(deserializer);
+        let mut var_intervals = <Vec<crate::api::FfiScaleInterval>>::sse_decode(deserializer);
+        return crate::api::FfiScalePreview {
+            id: var_id,
+            name: var_name,
+            system_note: var_systemNote,
+            intervals: var_intervals,
+        };
+    }
+}
+
+impl SseDecode for Vec<crate::api::FfiAiWorkflowStep> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = vec![];
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::FfiAiWorkflowStep>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::FfiFamilySummary> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = vec![];
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::FfiFamilySummary>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::FfiHeritagePillar> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = vec![];
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::FfiHeritagePillar>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::FfiInstrument> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -274,6 +482,42 @@ impl SseDecode for Vec<crate::api::FfiLanguageOption> {
         let mut ans_ = vec![];
         for idx_ in 0..len_ {
             ans_.push(<crate::api::FfiLanguageOption>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::FfiRegionSummary> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = vec![];
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::FfiRegionSummary>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::FfiScaleInterval> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = vec![];
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::FfiScaleInterval>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::FfiScalePreview> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = vec![];
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::FfiScalePreview>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -327,9 +571,10 @@ fn pde_ffi_dispatcher_primary_impl(
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
         1 => wire__crate__api__get_app_info_impl(port, ptr, rust_vec_len, data_len),
-        2 => wire__crate__api__get_instrument_by_id_impl(port, ptr, rust_vec_len, data_len),
-        3 => wire__crate__api__get_instruments_impl(port, ptr, rust_vec_len, data_len),
-        4 => wire__crate__api__get_supported_languages_impl(port, ptr, rust_vec_len, data_len),
+        2 => wire__crate__api__get_homepage_data_impl(port, ptr, rust_vec_len, data_len),
+        3 => wire__crate__api__get_instrument_by_id_impl(port, ptr, rust_vec_len, data_len),
+        4 => wire__crate__api__get_instruments_impl(port, ptr, rust_vec_len, data_len),
+        5 => wire__crate__api__get_supported_languages_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -349,6 +594,25 @@ fn pde_ffi_dispatcher_sync_impl(
 // Section: rust2dart
 
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::FfiAiWorkflowStep {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.number.into_into_dart().into_dart(),
+            self.title.into_into_dart().into_dart(),
+            self.body.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::FfiAiWorkflowStep {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::FfiAiWorkflowStep>
+    for crate::api::FfiAiWorkflowStep
+{
+    fn into_into_dart(self) -> crate::api::FfiAiWorkflowStep {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::FfiAppInfo {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -363,6 +627,88 @@ impl flutter_rust_bridge::IntoDart for crate::api::FfiAppInfo {
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::FfiAppInfo {}
 impl flutter_rust_bridge::IntoIntoDart<crate::api::FfiAppInfo> for crate::api::FfiAppInfo {
     fn into_into_dart(self) -> crate::api::FfiAppInfo {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::FfiFamilySummary {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.vi_name.into_into_dart().into_dart(),
+            self.en_name.into_into_dart().into_dart(),
+            self.hornbostel.into_into_dart().into_dart(),
+            self.examples.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::FfiFamilySummary {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::FfiFamilySummary>
+    for crate::api::FfiFamilySummary
+{
+    fn into_into_dart(self) -> crate::api::FfiFamilySummary {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::FfiHeritagePillar {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.numeral.into_into_dart().into_dart(),
+            self.title.into_into_dart().into_dart(),
+            self.body.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::FfiHeritagePillar {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::FfiHeritagePillar>
+    for crate::api::FfiHeritagePillar
+{
+    fn into_into_dart(self) -> crate::api::FfiHeritagePillar {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::FfiHeroContent {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.eyebrow.into_into_dart().into_dart(),
+            self.title.into_into_dart().into_dart(),
+            self.subtitle.into_into_dart().into_dart(),
+            self.primary_cta.into_into_dart().into_dart(),
+            self.secondary_cta.into_into_dart().into_dart(),
+            self.placard_note.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::FfiHeroContent {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::FfiHeroContent> for crate::api::FfiHeroContent {
+    fn into_into_dart(self) -> crate::api::FfiHeroContent {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::FfiHomepageData {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.hero.into_into_dart().into_dart(),
+            self.families.into_into_dart().into_dart(),
+            self.regions.into_into_dart().into_dart(),
+            self.scales.into_into_dart().into_dart(),
+            self.ai_steps.into_into_dart().into_dart(),
+            self.heritage_pillars.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::FfiHomepageData {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::FfiHomepageData>
+    for crate::api::FfiHomepageData
+{
+    fn into_into_dart(self) -> crate::api::FfiHomepageData {
         self
     }
 }
@@ -427,11 +773,86 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::FfiLocalizedText>
         self
     }
 }
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::FfiRegionSummary {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.name.into_into_dart().into_dart(),
+            self.tradition.into_into_dart().into_dart(),
+            self.summary.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::FfiRegionSummary {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::FfiRegionSummary>
+    for crate::api::FfiRegionSummary
+{
+    fn into_into_dart(self) -> crate::api::FfiRegionSummary {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::FfiScaleInterval {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.label.into_into_dart().into_dart(),
+            self.ratio.into_into_dart().into_dart(),
+            self.freq_hz.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::FfiScaleInterval {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::FfiScaleInterval>
+    for crate::api::FfiScaleInterval
+{
+    fn into_into_dart(self) -> crate::api::FfiScaleInterval {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::FfiScalePreview {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.name.into_into_dart().into_dart(),
+            self.system_note.into_into_dart().into_dart(),
+            self.intervals.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::FfiScalePreview {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::FfiScalePreview>
+    for crate::api::FfiScalePreview
+{
+    fn into_into_dart(self) -> crate::api::FfiScalePreview {
+        self
+    }
+}
 
 impl SseEncode for String {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Vec<u8>>::sse_encode(self.into_bytes(), serializer);
+    }
+}
+
+impl SseEncode for f64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_f64::<NativeEndian>(self).unwrap();
+    }
+}
+
+impl SseEncode for crate::api::FfiAiWorkflowStep {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.number, serializer);
+        <crate::api::FfiLocalizedText>::sse_encode(self.title, serializer);
+        <crate::api::FfiLocalizedText>::sse_encode(self.body, serializer);
     }
 }
 
@@ -442,6 +863,50 @@ impl SseEncode for crate::api::FfiAppInfo {
         <String>::sse_encode(self.version, serializer);
         <crate::api::FfiLocalizedText>::sse_encode(self.tagline, serializer);
         <String>::sse_encode(self.default_language_code, serializer);
+    }
+}
+
+impl SseEncode for crate::api::FfiFamilySummary {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.vi_name, serializer);
+        <String>::sse_encode(self.en_name, serializer);
+        <String>::sse_encode(self.hornbostel, serializer);
+        <crate::api::FfiLocalizedText>::sse_encode(self.examples, serializer);
+    }
+}
+
+impl SseEncode for crate::api::FfiHeritagePillar {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.numeral, serializer);
+        <crate::api::FfiLocalizedText>::sse_encode(self.title, serializer);
+        <crate::api::FfiLocalizedText>::sse_encode(self.body, serializer);
+    }
+}
+
+impl SseEncode for crate::api::FfiHeroContent {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::FfiLocalizedText>::sse_encode(self.eyebrow, serializer);
+        <crate::api::FfiLocalizedText>::sse_encode(self.title, serializer);
+        <crate::api::FfiLocalizedText>::sse_encode(self.subtitle, serializer);
+        <crate::api::FfiLocalizedText>::sse_encode(self.primary_cta, serializer);
+        <crate::api::FfiLocalizedText>::sse_encode(self.secondary_cta, serializer);
+        <crate::api::FfiLocalizedText>::sse_encode(self.placard_note, serializer);
+    }
+}
+
+impl SseEncode for crate::api::FfiHomepageData {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::FfiHeroContent>::sse_encode(self.hero, serializer);
+        <Vec<crate::api::FfiFamilySummary>>::sse_encode(self.families, serializer);
+        <Vec<crate::api::FfiRegionSummary>>::sse_encode(self.regions, serializer);
+        <Vec<crate::api::FfiScalePreview>>::sse_encode(self.scales, serializer);
+        <Vec<crate::api::FfiAiWorkflowStep>>::sse_encode(self.ai_steps, serializer);
+        <Vec<crate::api::FfiHeritagePillar>>::sse_encode(self.heritage_pillars, serializer);
     }
 }
 
@@ -478,6 +943,65 @@ impl SseEncode for crate::api::FfiLocalizedText {
     }
 }
 
+impl SseEncode for crate::api::FfiRegionSummary {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <crate::api::FfiLocalizedText>::sse_encode(self.name, serializer);
+        <crate::api::FfiLocalizedText>::sse_encode(self.tradition, serializer);
+        <crate::api::FfiLocalizedText>::sse_encode(self.summary, serializer);
+    }
+}
+
+impl SseEncode for crate::api::FfiScaleInterval {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.label, serializer);
+        <String>::sse_encode(self.ratio, serializer);
+        <f64>::sse_encode(self.freq_hz, serializer);
+    }
+}
+
+impl SseEncode for crate::api::FfiScalePreview {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <crate::api::FfiLocalizedText>::sse_encode(self.name, serializer);
+        <crate::api::FfiLocalizedText>::sse_encode(self.system_note, serializer);
+        <Vec<crate::api::FfiScaleInterval>>::sse_encode(self.intervals, serializer);
+    }
+}
+
+impl SseEncode for Vec<crate::api::FfiAiWorkflowStep> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::FfiAiWorkflowStep>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::FfiFamilySummary> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::FfiFamilySummary>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::FfiHeritagePillar> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::FfiHeritagePillar>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::FfiInstrument> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -494,6 +1018,36 @@ impl SseEncode for Vec<crate::api::FfiLanguageOption> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::FfiLanguageOption>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::FfiRegionSummary> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::FfiRegionSummary>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::FfiScaleInterval> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::FfiScaleInterval>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::FfiScalePreview> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::FfiScalePreview>::sse_encode(item, serializer);
         }
     }
 }

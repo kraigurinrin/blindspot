@@ -9,32 +9,91 @@ export struct InstrumentCardData {
     region: string,
     description: string,
     acoustic_highlight: string,
+    provenance_label: string,
+}
+
+export struct FamilyCardData {
+    hornbostel: string,
+    title: string,
+    subtitle: string,
+    examples: string,
+}
+
+export struct RegionCardData {
+    tradition: string,
+    title: string,
+    summary: string,
+}
+
+export struct ScaleIntervalData {
+    label: string,
+    ratio: string,
+    freq_hz: float,
+    bar_ratio: float,
+}
+
+export struct ScalePreviewData {
+    id: string,
+    name: string,
+    system_note: string,
+}
+
+export struct AiStepData {
+    number: string,
+    title: string,
+    body: string,
+}
+
+export struct HeritagePillarData {
+    numeral: string,
+    title: string,
+    body: string,
 }
 
 export component BlindspotHomeWindow inherits Window {
     title: "Blindspot — Vietnamese Traditional Instrument Museum";
-    preferred-width: 1180px;
-    preferred-height: 820px;
-    min-width: 760px;
-    min-height: 560px;
+    preferred-width: 1200px;
+    preferred-height: 860px;
+    min-width: 820px;
+    min-height: 600px;
     background: #F6F2EA;
 
     in property <string> current-lang: "vi";
-    in property <string> app-tagline: "";
+    in property <string> hero-eyebrow: "";
+    in property <string> hero-title: "";
+    in property <string> hero-subtitle: "";
+    in property <string> hero-primary-cta: "";
+    in property <string> hero-secondary-cta: "";
+    in property <string> hero-placard-note: "";
     in property <bool> is-loading: false;
     in property <string> error-message: "";
+
     in property <[InstrumentCardData]> instruments: [];
     in property <string> selected-instrument-id: "";
+    in property <string> selected-instrument-summary: "";
+
+    in property <[FamilyCardData]> families: [];
+    in property <[RegionCardData]> regions: [];
+
+    in property <[ScalePreviewData]> scales: [];
+    in property <string> selected-scale-id: "hoi-bac";
+    in property <string> active-scale-note: "";
+    in property <[ScaleIntervalData]> active-intervals: [];
+
+    in property <[AiStepData]> ai-steps: [];
+    in property <[HeritagePillarData]> heritage-pillars: [];
 
     callback toggle-language(string);
     callback retry-load();
     callback select-instrument(string);
+    callback select-scale(string);
+    callback navigate-section(string);
 
     VerticalBox {
         padding: 0px;
         spacing: 0px;
 
-        // Top Museum Header Bar
+        // 1. Canonical Museum Header Bar
         Rectangle {
             height: 68px;
             background: #F6F2EA;
@@ -51,9 +110,9 @@ export component BlindspotHomeWindow inherits Window {
                     alignment: start;
 
                     Rectangle {
-                        width: 28px;
-                        height: 28px;
-                        border-radius: 14px;
+                        width: 30px;
+                        height: 30px;
+                        border-radius: 15px;
                         border-width: 1.5px;
                         border-color: #9E6B2B;
                         background: #171412;
@@ -70,8 +129,8 @@ export component BlindspotHomeWindow inherits Window {
                         }
                         Text {
                             text: root.current-lang == "vi"
-                                ? "Bảo tàng Nhạc cụ Dân tộc · Windows"
-                                : "Vietnamese Instrument Museum · Windows";
+                                ? "Bảo tàng Nhạc cụ Dân tộc"
+                                : "Vietnamese Instrument Museum";
                             font-size: 11px;
                             color: #575049;
                         }
@@ -79,7 +138,33 @@ export component BlindspotHomeWindow inherits Window {
                 }
 
                 HorizontalBox {
-                    spacing: 8px;
+                    spacing: 4px;
+                    alignment: center;
+
+                    Button {
+                        text: root.current-lang == "vi" ? "Nhạc cụ" : "Instruments";
+                        clicked => { root.navigate-section("featured"); }
+                    }
+                    Button {
+                        text: root.current-lang == "vi" ? "Vùng & Hệ loại" : "Regions";
+                        clicked => { root.navigate-section("regions"); }
+                    }
+                    Button {
+                        text: root.current-lang == "vi" ? "Phòng Âm nhạc" : "Music Lab";
+                        clicked => { root.navigate-section("music-lab"); }
+                    }
+                    Button {
+                        text: root.current-lang == "vi" ? "Nhận diện AI" : "AI";
+                        clicked => { root.navigate-section("ai"); }
+                    }
+                    Button {
+                        text: root.current-lang == "vi" ? "Di sản" : "Heritage";
+                        clicked => { root.navigate-section("heritage"); }
+                    }
+                }
+
+                HorizontalBox {
+                    spacing: 6px;
                     alignment: end;
 
                     Button {
@@ -96,27 +181,140 @@ export component BlindspotHomeWindow inherits Window {
             }
         }
 
-        // Scrollable Homepage Body
+        // Scrollable Canonical Homepage Body
         ScrollView {
             VerticalBox {
-                padding: 32px;
-                spacing: 28px;
+                padding: 0px;
+                spacing: 0px;
 
-                // Hero Band
+                // 2. Hero Section
                 Rectangle {
-                    background: #FCF9F3;
+                    background: #F6F2EA;
                     border-width: 1px;
                     border-color: #1C19171F;
-                    border-radius: 4px;
+
+                    HorizontalBox {
+                        padding: 36px;
+                        spacing: 32px;
+
+                        VerticalLayout {
+                            horizontal-stretch: 1.3;
+                            spacing: 14px;
+                            alignment: center;
+
+                            Text {
+                                text: root.hero-eyebrow;
+                                font-size: 11px;
+                                font-weight: 700;
+                                letter-spacing: 1.4px;
+                                color: #9E6B2B;
+                            }
+
+                            Text {
+                                text: root.hero-title;
+                                font-size: 34px;
+                                font-weight: 600;
+                                color: #1C1917;
+                                wrap: word-wrap;
+                            }
+
+                            Text {
+                                text: root.hero-subtitle;
+                                font-size: 15px;
+                                color: #575049;
+                                wrap: word-wrap;
+                            }
+
+                            HorizontalBox {
+                                padding-top: 8px;
+                                spacing: 12px;
+                                alignment: start;
+
+                                Button {
+                                    text: root.hero-primary-cta;
+                                    primary: true;
+                                    clicked => { root.navigate-section("featured"); }
+                                }
+                                Button {
+                                    text: root.hero-secondary-cta;
+                                    clicked => { root.navigate-section("music-lab"); }
+                                }
+                            }
+
+                            Text {
+                                text: root.hero-placard-note;
+                                font-size: 11.5px;
+                                color: #7A7167;
+                            }
+                        }
+
+                        // Lacquer & Bronze Drum Emblem Card
+                        Rectangle {
+                            horizontal-stretch: 0.8;
+                            min-width: 240px;
+                            background: #FCF9F3;
+                            border-width: 1px;
+                            border-color: #1C19171F;
+                            border-radius: 4px;
+
+                            VerticalBox {
+                                padding: 14px;
+                                spacing: 10px;
+
+                                Rectangle {
+                                    height: 210px;
+                                    background: #171412;
+                                    border-radius: 2px;
+
+                                    Rectangle {
+                                        width: 150px;
+                                        height: 150px;
+                                        border-radius: 75px;
+                                        border-width: 1px;
+                                        border-color: #C89B5466;
+                                    }
+                                    Rectangle {
+                                        width: 96px;
+                                        height: 96px;
+                                        border-radius: 48px;
+                                        border-width: 1px;
+                                        border-color: #F5EFE644;
+                                    }
+                                    Rectangle {
+                                        width: 44px;
+                                        height: 44px;
+                                        border-radius: 22px;
+                                        border-width: 1.5px;
+                                        border-color: #C89B54;
+                                    }
+                                }
+
+                                Text {
+                                    text: root.current-lang == "vi"
+                                        ? "Đồ họa minh họa · Trống đồng & Bồi âm Đàn Bầu"
+                                        : "Illustrative Emblem · Bronze Drum & Monochord Harmonics";
+                                    font-size: 11px;
+                                    color: #7A7167;
+                                    horizontal-alignment: center;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 3. Featured Instruments Section
+                Rectangle {
+                    background: #F6F2EA;
+                    border-width: 1px;
+                    border-color: #1C19171F;
 
                     VerticalBox {
-                        padding: 28px;
-                        spacing: 12px;
+                        padding: 36px;
+                        spacing: 18px;
 
                         Text {
-                            text: root.current-lang == "vi"
-                                ? "BẢO TÀNG SỐ & PHÒNG THÍ NGHIỆM ÂM HỌC"
-                                : "DIGITAL MUSEUM & ACOUSTIC LABORATORY";
+                            text: root.current-lang == "vi" ? "HIỆN VẬT TIÊU BIỂU" : "CURATED COLLECTION";
                             font-size: 11px;
                             font-weight: 700;
                             letter-spacing: 1.4px;
@@ -125,147 +323,410 @@ export component BlindspotHomeWindow inherits Window {
 
                         Text {
                             text: root.current-lang == "vi"
-                                ? "Lắng nghe thanh âm nghìn năm của nhạc cụ dân tộc Việt Nam."
-                                : "Preserve and explore the living acoustics of Vietnamese traditional instruments.";
-                            font-size: 30px;
+                                ? "Những thanh âm định hình bản sắc"
+                                : "Featured Traditional Instruments";
+                            font-size: 28px;
                             font-weight: 600;
                             color: #1C1917;
-                            wrap: word-wrap;
                         }
 
-                        Text {
-                            text: root.app-tagline;
-                            font-size: 14px;
-                            color: #575049;
-                            wrap: word-wrap;
+                        if root.is-loading : Rectangle {
+                            background: #EDE6D8;
+                            border-radius: 4px;
+                            HorizontalBox {
+                                padding: 16px;
+                                Text {
+                                    text: root.current-lang == "vi" ? "Đang tải dữ liệu..." : "Loading instruments...";
+                                    color: #1C1917;
+                                }
+                            }
+                        }
+
+                        if root.error-message != "" : Rectangle {
+                            background: #FCF9F3;
+                            border-width: 1px;
+                            border-color: #9E3B2B;
+                            border-radius: 4px;
+                            HorizontalBox {
+                                padding: 16px;
+                                alignment: space-between;
+                                Text { text: root.error-message; color: #9E3B2B; wrap: word-wrap; }
+                                Button {
+                                    text: root.current-lang == "vi" ? "Thử lại" : "Retry";
+                                    clicked => { root.retry-load(); }
+                                }
+                            }
+                        }
+
+                        if !root.is-loading && root.error-message == "" && root.instruments.length == 0 : Rectangle {
+                            background: #FCF9F3;
+                            border-width: 1px;
+                            border-color: #1C19171F;
+                            border-radius: 4px;
+                            HorizontalBox {
+                                padding: 16px;
+                                Text {
+                                    text: root.current-lang == "vi" ? "Chưa có hiện vật nào." : "No instruments available.";
+                                    color: #575049;
+                                }
+                            }
+                        }
+
+                        for item in root.instruments : Rectangle {
+                            background: root.selected-instrument-id == item.id ? #EDE6D8 : #FCF9F3;
+                            border-width: 1px;
+                            border-color: root.selected-instrument-id == item.id ? #9E6B2B : #1C19171F;
+                            border-radius: 4px;
+
+                            TouchArea {
+                                clicked => { root.select-instrument(item.id); }
+                            }
+
+                            VerticalBox {
+                                padding: 18px;
+                                spacing: 8px;
+
+                                HorizontalBox {
+                                    alignment: space-between;
+                                    Text { text: item.catalog_code; font-size: 11px; color: #7A7167; }
+                                    Text { text: item.category_label; font-size: 11px; font-weight: 600; color: #2E5A4B; }
+                                }
+
+                                Text {
+                                    text: item.name + " — " + item.english_subtitle;
+                                    font-size: 20px;
+                                    font-weight: 600;
+                                    color: #1C1917;
+                                    wrap: word-wrap;
+                                }
+
+                                Text { text: item.region; font-size: 12px; font-weight: 600; color: #9E6B2B; }
+                                Text { text: item.description; font-size: 13.5px; color: #575049; wrap: word-wrap; }
+
+                                HorizontalBox {
+                                    alignment: space-between;
+                                    Text { text: item.acoustic_highlight; font-size: 11.5px; color: #1C1917; }
+                                    Text { text: item.provenance_label; font-size: 11px; color: #7A7167; }
+                                }
+                            }
+                        }
+
+                        if root.selected-instrument-summary != "" : Rectangle {
+                            background: #EDE6D8;
+                            border-width: 1px;
+                            border-color: #9E6B2B;
+                            border-radius: 4px;
+                            HorizontalBox {
+                                padding: 12px;
+                                Text {
+                                    text: root.selected-instrument-summary;
+                                    font-size: 12.5px;
+                                    color: #1C1917;
+                                    wrap: word-wrap;
+                                }
+                            }
                         }
                     }
                 }
 
-                // Loading / Error States
-                if root.is-loading : Rectangle {
+                // 4. Explore by Family & Region (Linen Surface)
+                Rectangle {
                     background: #EDE6D8;
-                    border-radius: 4px;
-                    HorizontalBox {
-                        padding: 16px;
-                        Text {
-                            text: root.current-lang == "vi" ? "Đang tải dữ liệu..." : "Loading instruments...";
-                            color: #1C1917;
-                        }
-                    }
-                }
-
-                if root.error-message != "" : Rectangle {
-                    background: #FCF9F3;
                     border-width: 1px;
-                    border-color: #9E3B2B;
-                    border-radius: 4px;
-                    HorizontalBox {
-                        padding: 16px;
-                        alignment: space-between;
-                        Text {
-                            text: root.error-message;
-                            color: #9E3B2B;
-                            wrap: word-wrap;
-                        }
-                        Button {
-                            text: root.current-lang == "vi" ? "Thử lại" : "Retry";
-                            clicked => { root.retry-load(); }
-                        }
-                    }
-                }
-
-                // Featured Instruments Section
-                Text {
-                    text: root.current-lang == "vi"
-                        ? "HIỆN VẬT TIÊU BIỂU (DỮ LIỆU MẪU RUST CORE)"
-                        : "FEATURED INSTRUMENTS (RUST CORE SAMPLE DATA)";
-                    font-size: 12px;
-                    font-weight: 700;
-                    letter-spacing: 1.2px;
-                    color: #9E6B2B;
-                }
-
-                for item in root.instruments : Rectangle {
-                    background: root.selected-instrument-id == item.id ? #EDE6D8 : #FCF9F3;
-                    border-width: 1px;
-                    border-color: root.selected-instrument-id == item.id ? #9E6B2B : #1C19171F;
-                    border-radius: 4px;
-
-                    TouchArea {
-                        clicked => { root.select-instrument(item.id); }
-                    }
+                    border-color: #1C19171F;
 
                     VerticalBox {
-                        padding: 18px;
-                        spacing: 8px;
-
-                        HorizontalBox {
-                            alignment: space-between;
-                            Text {
-                                text: item.catalog_code;
-                                font-size: 11px;
-                                color: #7A7167;
-                            }
-                            Text {
-                                text: item.category_label;
-                                font-size: 11px;
-                                font-weight: 600;
-                                color: #2E5A4B;
-                            }
-                        }
+                        padding: 36px;
+                        spacing: 20px;
 
                         Text {
-                            text: item.name + " — " + item.english_subtitle;
-                            font-size: 20px;
-                            font-weight: 600;
-                            color: #1C1917;
-                            wrap: word-wrap;
-                        }
-
-                        Text {
-                            text: item.region;
-                            font-size: 12px;
-                            font-weight: 600;
+                            text: root.current-lang == "vi" ? "PHÂN LOẠI & ĐỊA VĂN HÓA" : "TAXONOMY & GEOGRAPHY";
+                            font-size: 11px;
+                            font-weight: 700;
+                            letter-spacing: 1.4px;
                             color: #9E6B2B;
                         }
 
                         Text {
-                            text: item.description;
-                            font-size: 13.5px;
-                            color: #575049;
-                            wrap: word-wrap;
+                            text: root.current-lang == "vi"
+                                ? "Khám phá theo Hệ loại & Vùng văn hóa"
+                                : "Explore by Instrument Family & Region";
+                            font-size: 28px;
+                            font-weight: 600;
+                            color: #1C1917;
                         }
 
                         Text {
-                            text: item.acoustic_highlight;
-                            font-size: 11.5px;
-                            color: #1C1917;
+                            text: root.current-lang == "vi"
+                                ? "BỐN HỆ LOẠI NHẠC CỤ TRUYỀN THỐNG"
+                                : "FOUR ORGANOLOGICAL FAMILIES";
+                            font-size: 12px;
+                            font-weight: 700;
+                            letter-spacing: 1px;
+                            color: #575049;
+                        }
+
+                        for fam in root.families : Rectangle {
+                            background: #FCF9F3;
+                            border-width: 1px;
+                            border-color: #1C19171F;
+                            border-radius: 4px;
+
+                            VerticalBox {
+                                padding: 16px;
+                                spacing: 6px;
+                                HorizontalBox {
+                                    alignment: space-between;
+                                    Text { text: fam.title; font-size: 18px; font-weight: 600; color: #1C1917; }
+                                    Text { text: "H–S " + fam.hornbostel; font-size: 11px; color: #7A7167; }
+                                }
+                                Text { text: fam.subtitle; font-size: 12px; color: #7A7167; }
+                                Text { text: fam.examples; font-size: 13.5px; color: #575049; wrap: word-wrap; }
+                            }
+                        }
+
+                        Text {
+                            text: root.current-lang == "vi"
+                                ? "BỐN KHÔNG GIAN DIỄN XƯỚNG TIÊU BIỂU"
+                                : "FOUR CULTURAL SOUNDSCAPES";
+                            font-size: 12px;
+                            font-weight: 700;
+                            letter-spacing: 1px;
+                            color: #575049;
+                        }
+
+                        for reg in root.regions : Rectangle {
+                            background: #FCF9F3;
+                            border-width: 1px;
+                            border-color: #1C19171F;
+                            border-radius: 4px;
+
+                            VerticalBox {
+                                padding: 16px;
+                                spacing: 6px;
+                                Text { text: reg.tradition; font-size: 11.5px; font-weight: 600; color: #9E6B2B; }
+                                Text { text: reg.title; font-size: 18px; font-weight: 600; color: #1C1917; }
+                                Text { text: reg.summary; font-size: 13.5px; color: #575049; wrap: word-wrap; }
+                            }
                         }
                     }
                 }
 
-                // Footer Lacquer Band
+                // 5. Music Lab Preview (Lacquer Dark Band)
                 Rectangle {
                     background: #171412;
-                    border-radius: 4px;
+                    border-width: 1px;
+                    border-color: #F5EFE624;
+
                     VerticalBox {
-                        padding: 20px;
-                        spacing: 6px;
+                        padding: 36px;
+                        spacing: 18px;
+
                         Text {
-                            text: "BLINDSPOT · RUST + SLINT NATIVE DESKTOP";
-                            font-size: 12px;
+                            text: root.current-lang == "vi"
+                                ? "PHÒNG THÍ NGHIỆM ÂM NHẠC · XEM TRƯỚC"
+                                : "MUSIC LAB · CONCEPTUAL PREVIEW";
+                            font-size: 11px;
                             font-weight: 700;
-                            letter-spacing: 1.2px;
+                            letter-spacing: 1.4px;
                             color: #C89B54;
+                        }
+
+                        Text {
+                            text: root.current-lang == "vi"
+                                ? "Âm học truyền thống vượt ra ngoài hệ bình quân 12 cung"
+                                : "Traditional Acoustics Beyond 12-Tone Equal Temperament";
+                            font-size: 28px;
+                            font-weight: 600;
+                            color: #F5EFE6;
+                            wrap: word-wrap;
+                        }
+
+                        Rectangle {
+                            background: #231E1B;
+                            border-width: 1px;
+                            border-color: #F5EFE624;
+                            border-radius: 4px;
+
+                            VerticalBox {
+                                padding: 20px;
+                                spacing: 14px;
+
+                                HorizontalBox {
+                                    spacing: 8px;
+                                    alignment: start;
+                                    for sc in root.scales : Button {
+                                        text: sc.name;
+                                        primary: root.selected-scale-id == sc.id;
+                                        clicked => { root.select-scale(sc.id); }
+                                    }
+                                }
+
+                                Text {
+                                    text: root.active-scale-note;
+                                    font-size: 13.5px;
+                                    color: #B8AEA2;
+                                    wrap: word-wrap;
+                                }
+
+                                for iv in root.active-intervals : HorizontalBox {
+                                    spacing: 12px;
+                                    Text { width: 80px; text: iv.label; font-size: 12.5px; color: #F5EFE6; }
+                                    Rectangle {
+                                        height: 8px;
+                                        horizontal-stretch: 1;
+                                        background: #F5EFE61A;
+                                        border-radius: 4px;
+                                        Rectangle {
+                                            x: 0px;
+                                            width: parent.width * iv.bar_ratio;
+                                            height: parent.height;
+                                            background: #C89B54;
+                                            border-radius: 4px;
+                                        }
+                                    }
+                                    Text { text: iv.ratio + " · " + iv.freq_hz + " Hz"; font-size: 11.5px; color: #B8AEA2; }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 6. AI Instrument Recognition Preview
+                Rectangle {
+                    background: #F6F2EA;
+                    border-width: 1px;
+                    border-color: #1C19171F;
+
+                    VerticalBox {
+                        padding: 36px;
+                        spacing: 16px;
+
+                        Text {
+                            text: root.current-lang == "vi" ? "NHẬN DIỆN ÂM THANH AI" : "AI INSTRUMENT RECOGNITION";
+                            font-size: 11px;
+                            font-weight: 700;
+                            letter-spacing: 1.4px;
+                            color: #9E6B2B;
+                        }
+
+                        Text {
+                            text: root.current-lang == "vi"
+                                ? "Nghe một giai điệu, tìm lại tên gọi và cội nguồn"
+                                : "Hear a sound, trace it back to its instrument and heritage";
+                            font-size: 28px;
+                            font-weight: 600;
+                            color: #1C1917;
+                            wrap: word-wrap;
+                        }
+
+                        Rectangle {
+                            background: #FCF9F3;
+                            border-width: 1px;
+                            border-color: #1C19171F;
+                            border-radius: 4px;
+
+                            VerticalBox {
+                                padding: 20px;
+                                spacing: 14px;
+
+                                HorizontalBox {
+                                    alignment: space-between;
+                                    Text { text: "AI-AUDIO · SINGLE INSTRUMENT"; font-size: 11px; color: #7A7167; }
+                                    Text {
+                                        text: root.current-lang == "vi"
+                                            ? "Lộ trình · Chưa kích hoạt"
+                                            : "Roadmap Preview · Inactive";
+                                        font-size: 11px;
+                                        font-weight: 600;
+                                        color: #9E3B2B;
+                                    }
+                                }
+
+                                for st in root.ai-steps : HorizontalBox {
+                                    spacing: 12px;
+                                    Text { width: 28px; text: st.number; font-size: 13px; font-weight: 700; color: #9E6B2B; }
+                                    VerticalLayout {
+                                        spacing: 2px;
+                                        Text { text: st.title; font-size: 14.5px; font-weight: 600; color: #1C1917; }
+                                        Text { text: st.body; font-size: 13px; color: #575049; wrap: word-wrap; }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 7. Cultural Heritage & Preservation Mission (Linen Surface)
+                Rectangle {
+                    background: #EDE6D8;
+                    border-width: 1px;
+                    border-color: #1C19171F;
+
+                    VerticalBox {
+                        padding: 36px;
+                        spacing: 18px;
+
+                        Text {
+                            text: root.current-lang == "vi" ? "CHUẨN MỰC TƯ LIỆU & BẢO TỒN" : "PRESERVATION & PROVENANCE";
+                            font-size: 11px;
+                            font-weight: 700;
+                            letter-spacing: 1.4px;
+                            color: #9E6B2B;
+                        }
+
+                        Text {
+                            text: root.current-lang == "vi"
+                                ? "Tôn trọng sự thật lịch sử, nghệ nhân và bản địa"
+                                : "Grounded in Verified Sources, Artisans, and Local Access";
+                            font-size: 28px;
+                            font-weight: 600;
+                            color: #1C1917;
+                            wrap: word-wrap;
+                        }
+
+                        for pil in root.heritage-pillars : Rectangle {
+                            background: #FCF9F3;
+                            border-width: 1px;
+                            border-color: #1C19171F;
+                            border-radius: 4px;
+
+                            VerticalBox {
+                                padding: 18px;
+                                spacing: 6px;
+                                Text { text: pil.numeral; font-size: 16px; font-weight: 700; color: #9E6B2B; }
+                                Text { text: pil.title; font-size: 18px; font-weight: 600; color: #1C1917; }
+                                Text { text: pil.body; font-size: 13.5px; color: #575049; wrap: word-wrap; }
+                            }
+                        }
+                    }
+                }
+
+                // 8. Canonical Footer (Lacquer Dark)
+                Rectangle {
+                    background: #171412;
+                    VerticalBox {
+                        padding: 32px;
+                        spacing: 8px;
+                        Text {
+                            text: "BLINDSPOT";
+                            font-size: 18px;
+                            font-weight: 700;
+                            letter-spacing: 1.4px;
+                            color: #F5EFE6;
                         }
                         Text {
                             text: root.current-lang == "vi"
-                                ? "Giai đoạn 1: Trang chủ Windows sử dụng lõi blindspot-core & blindspot-instruments."
-                                : "Phase 1: Native Windows homepage powered by shared blindspot-core & blindspot-instruments.";
-                            font-size: 12.5px;
+                                ? "Nền tảng bảo tồn số và nghiên cứu âm học nhạc cụ truyền thống Việt Nam."
+                                : "A cultural preservation platform for Vietnamese traditional musical instruments and acoustic study.";
+                            font-size: 13.5px;
                             color: #B8AEA2;
                             wrap: word-wrap;
+                        }
+                        Text {
+                            text: "Web (SvelteKit) · Android & iOS (Flutter + Rust) · Windows (Rust + Slint)";
+                            font-size: 11.5px;
+                            color: #C89B54;
                         }
                     }
                 }

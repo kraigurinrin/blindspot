@@ -24,7 +24,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String dco_decode_String(dynamic raw);
 
   @protected
+  double dco_decode_f_64(dynamic raw);
+
+  @protected
+  FfiAiWorkflowStep dco_decode_ffi_ai_workflow_step(dynamic raw);
+
+  @protected
   FfiAppInfo dco_decode_ffi_app_info(dynamic raw);
+
+  @protected
+  FfiFamilySummary dco_decode_ffi_family_summary(dynamic raw);
+
+  @protected
+  FfiHeritagePillar dco_decode_ffi_heritage_pillar(dynamic raw);
+
+  @protected
+  FfiHeroContent dco_decode_ffi_hero_content(dynamic raw);
+
+  @protected
+  FfiHomepageData dco_decode_ffi_homepage_data(dynamic raw);
 
   @protected
   FfiInstrument dco_decode_ffi_instrument(dynamic raw);
@@ -36,10 +54,37 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FfiLocalizedText dco_decode_ffi_localized_text(dynamic raw);
 
   @protected
+  FfiRegionSummary dco_decode_ffi_region_summary(dynamic raw);
+
+  @protected
+  FfiScaleInterval dco_decode_ffi_scale_interval(dynamic raw);
+
+  @protected
+  FfiScalePreview dco_decode_ffi_scale_preview(dynamic raw);
+
+  @protected
+  List<FfiAiWorkflowStep> dco_decode_list_ffi_ai_workflow_step(dynamic raw);
+
+  @protected
+  List<FfiFamilySummary> dco_decode_list_ffi_family_summary(dynamic raw);
+
+  @protected
+  List<FfiHeritagePillar> dco_decode_list_ffi_heritage_pillar(dynamic raw);
+
+  @protected
   List<FfiInstrument> dco_decode_list_ffi_instrument(dynamic raw);
 
   @protected
   List<FfiLanguageOption> dco_decode_list_ffi_language_option(dynamic raw);
+
+  @protected
+  List<FfiRegionSummary> dco_decode_list_ffi_region_summary(dynamic raw);
+
+  @protected
+  List<FfiScaleInterval> dco_decode_list_ffi_scale_interval(dynamic raw);
+
+  @protected
+  List<FfiScalePreview> dco_decode_list_ffi_scale_preview(dynamic raw);
 
   @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
@@ -54,7 +99,27 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  double sse_decode_f_64(SseDeserializer deserializer);
+
+  @protected
+  FfiAiWorkflowStep sse_decode_ffi_ai_workflow_step(
+      SseDeserializer deserializer);
+
+  @protected
   FfiAppInfo sse_decode_ffi_app_info(SseDeserializer deserializer);
+
+  @protected
+  FfiFamilySummary sse_decode_ffi_family_summary(SseDeserializer deserializer);
+
+  @protected
+  FfiHeritagePillar sse_decode_ffi_heritage_pillar(
+      SseDeserializer deserializer);
+
+  @protected
+  FfiHeroContent sse_decode_ffi_hero_content(SseDeserializer deserializer);
+
+  @protected
+  FfiHomepageData sse_decode_ffi_homepage_data(SseDeserializer deserializer);
 
   @protected
   FfiInstrument sse_decode_ffi_instrument(SseDeserializer deserializer);
@@ -67,11 +132,44 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FfiLocalizedText sse_decode_ffi_localized_text(SseDeserializer deserializer);
 
   @protected
+  FfiRegionSummary sse_decode_ffi_region_summary(SseDeserializer deserializer);
+
+  @protected
+  FfiScaleInterval sse_decode_ffi_scale_interval(SseDeserializer deserializer);
+
+  @protected
+  FfiScalePreview sse_decode_ffi_scale_preview(SseDeserializer deserializer);
+
+  @protected
+  List<FfiAiWorkflowStep> sse_decode_list_ffi_ai_workflow_step(
+      SseDeserializer deserializer);
+
+  @protected
+  List<FfiFamilySummary> sse_decode_list_ffi_family_summary(
+      SseDeserializer deserializer);
+
+  @protected
+  List<FfiHeritagePillar> sse_decode_list_ffi_heritage_pillar(
+      SseDeserializer deserializer);
+
+  @protected
   List<FfiInstrument> sse_decode_list_ffi_instrument(
       SseDeserializer deserializer);
 
   @protected
   List<FfiLanguageOption> sse_decode_list_ffi_language_option(
+      SseDeserializer deserializer);
+
+  @protected
+  List<FfiRegionSummary> sse_decode_list_ffi_region_summary(
+      SseDeserializer deserializer);
+
+  @protected
+  List<FfiScaleInterval> sse_decode_list_ffi_scale_interval(
+      SseDeserializer deserializer);
+
+  @protected
+  List<FfiScalePreview> sse_decode_list_ffi_scale_preview(
       SseDeserializer deserializer);
 
   @protected
@@ -93,7 +191,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
+  void sse_encode_f_64(double self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ffi_ai_workflow_step(
+      FfiAiWorkflowStep self, SseSerializer serializer);
+
+  @protected
   void sse_encode_ffi_app_info(FfiAppInfo self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ffi_family_summary(
+      FfiFamilySummary self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ffi_heritage_pillar(
+      FfiHeritagePillar self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ffi_hero_content(
+      FfiHeroContent self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ffi_homepage_data(
+      FfiHomepageData self, SseSerializer serializer);
 
   @protected
   void sse_encode_ffi_instrument(FfiInstrument self, SseSerializer serializer);
@@ -107,12 +228,48 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       FfiLocalizedText self, SseSerializer serializer);
 
   @protected
+  void sse_encode_ffi_region_summary(
+      FfiRegionSummary self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ffi_scale_interval(
+      FfiScaleInterval self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ffi_scale_preview(
+      FfiScalePreview self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ffi_ai_workflow_step(
+      List<FfiAiWorkflowStep> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ffi_family_summary(
+      List<FfiFamilySummary> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ffi_heritage_pillar(
+      List<FfiHeritagePillar> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_ffi_instrument(
       List<FfiInstrument> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_ffi_language_option(
       List<FfiLanguageOption> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ffi_region_summary(
+      List<FfiRegionSummary> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ffi_scale_interval(
+      List<FfiScaleInterval> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ffi_scale_preview(
+      List<FfiScalePreview> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_prim_u_8_strict(

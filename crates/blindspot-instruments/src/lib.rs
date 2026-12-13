@@ -1,5 +1,7 @@
 //! Shared instrument domain models, provenance, validation, and sample repository.
 
+pub mod homepage;
+
 use blindspot_core::{BlindspotError, LocalizedText};
 use serde::{Deserialize, Serialize};
 
@@ -257,5 +259,16 @@ mod tests {
             repo.find_by_id("nonexistent"),
             Err(BlindspotError::NotFound(_))
         ));
+    }
+
+    #[test]
+    fn canonical_homepage_data_is_complete() {
+        let data = homepage::canonical_homepage_data();
+        assert_eq!(data.families.len(), 4);
+        assert_eq!(data.regions.len(), 4);
+        assert_eq!(data.scales.len(), 3);
+        assert_eq!(data.ai_steps.len(), 3);
+        assert_eq!(data.heritage_pillars.len(), 3);
+        assert!(data.hero.title.is_complete());
     }
 }

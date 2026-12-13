@@ -1,11 +1,19 @@
 import 'package:flutter/material.dart';
 import '../l10n/homepage_data.dart';
+import '../src/rust/api.dart' show FfiFamilySummary, FfiRegionSummary;
 import '../theme/blindspot_theme.dart';
 
 class CategoriesRegionsSection extends StatelessWidget {
   final AppLocale locale;
+  final List<FfiFamilySummary>? families;
+  final List<FfiRegionSummary>? regions;
 
-  const CategoriesRegionsSection({super.key, required this.locale});
+  const CategoriesRegionsSection({
+    super.key,
+    required this.locale,
+    this.families,
+    this.regions,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -66,10 +74,21 @@ class CategoriesRegionsSection extends StatelessWidget {
                 builder: (context, constraints) {
                   const spacing = 16.0;
                   final cardWidth = (constraints.maxWidth - spacing * (columns - 1)) / columns;
+                  final resolvedFamilies = (families != null && families!.isNotEmpty)
+                      ? families!
+                          .map((f) => CategoryItem(
+                                id: f.id,
+                                viName: f.viName,
+                                enName: f.enName,
+                                hornbostel: f.hornbostel,
+                                examples: LocalizedText(vi: f.examples.vi, en: f.examples.en),
+                              ))
+                          .toList()
+                      : instrumentFamilies;
                   return Wrap(
                     spacing: spacing,
                     runSpacing: spacing,
-                    children: instrumentFamilies
+                    children: resolvedFamilies
                         .map(
                           (fam) => SizedBox(
                             width: cardWidth,
@@ -98,10 +117,20 @@ class CategoriesRegionsSection extends StatelessWidget {
                 builder: (context, constraints) {
                   const spacing = 16.0;
                   final cardWidth = (constraints.maxWidth - spacing * (columns - 1)) / columns;
+                  final resolvedRegions = (regions != null && regions!.isNotEmpty)
+                      ? regions!
+                          .map((r) => RegionItem(
+                                id: r.id,
+                                name: LocalizedText(vi: r.name.vi, en: r.name.en),
+                                tradition: LocalizedText(vi: r.tradition.vi, en: r.tradition.en),
+                                summary: LocalizedText(vi: r.summary.vi, en: r.summary.en),
+                              ))
+                          .toList()
+                      : culturalRegions;
                   return Wrap(
                     spacing: spacing,
                     runSpacing: spacing,
-                    children: culturalRegions
+                    children: resolvedRegions
                         .map(
                           (region) => SizedBox(
                             width: cardWidth,

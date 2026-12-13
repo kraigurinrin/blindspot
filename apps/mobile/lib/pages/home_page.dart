@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../l10n/homepage_data.dart';
 import '../services/rust_bridge_service.dart';
-import '../src/rust/api.dart' show FfiAppInfo;
+import '../src/rust/api.dart' show FfiHomepageData;
 import '../theme/blindspot_theme.dart';
 import '../widgets/ai_recognition_preview_section.dart';
 import '../widgets/blindspot_app_bar.dart';
@@ -31,7 +31,7 @@ class _HomePageState extends State<HomePage> {
   bool _isLoading = true;
   String? _errorMessage;
   List<FeaturedInstrument> _instruments = const [];
-  FfiAppInfo? _appInfo;
+  FfiHomepageData? _homepageData;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   final _featuredKey = GlobalKey();
@@ -54,12 +54,13 @@ class _HomePageState extends State<HomePage> {
     });
 
     try {
-      final info = await widget.gateway.fetchAppInfo();
+      await widget.gateway.fetchAppInfo();
       await widget.gateway.fetchSupportedLanguages();
+      final homeData = await widget.gateway.fetchHomepageData();
       final items = await widget.gateway.fetchInstruments();
       if (!mounted) return;
       setState(() {
-        _appInfo = info;
+        _homepageData = homeData;
         _instruments = items;
         _isLoading = false;
       });
@@ -150,21 +151,6 @@ class _HomePageState extends State<HomePage> {
               onNavigateSection: _scrollTo,
               onOpenDrawer: () => _scaffoldKey.currentState?.openEndDrawer(),
             ),
-            if (_appInfo != null)
-              Container(
-                width: double.infinity,
-                color: BlindspotColors.bgLinen,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-                child: Text(
-                  '${_appInfo!.name} v${_appInfo!.version} · Rust Core Connected',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 11,
-                    color: BlindspotColors.accentJade,
-                  ),
-                ),
-              ),
             Expanded(
               child: SingleChildScrollView(
                 child: Column(
@@ -187,11 +173,18 @@ class _HomePageState extends State<HomePage> {
                     ),
                     KeyedSubtree(
                       key: _regionsKey,
-                      child: CategoriesRegionsSection(locale: _locale),
+                      child: CategoriesRegionsSection(
+                        locale: _locale,
+                        families: _homepageData?.families,
+                        regions: _homepageData?.regions,
+                      ),
                     ),
                     KeyedSubtree(
                       key: _musicLabKey,
-                      child: MusicLabPreviewSection(locale: _locale),
+                      child: MusicLabPreviewSection(
+                        locale: _locale,
+                        scales: _homepageData?.scales,
+                      ),
                     ),
                     KeyedSubtree(
                       key: _aiKey,

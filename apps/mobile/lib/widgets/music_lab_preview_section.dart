@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 import '../l10n/homepage_data.dart';
+import '../src/rust/api.dart' show FfiScalePreview;
 import '../theme/blindspot_theme.dart';
 
 class MusicLabPreviewSection extends StatefulWidget {
   final AppLocale locale;
+  final List<FfiScalePreview>? scales;
 
-  const MusicLabPreviewSection({super.key, required this.locale});
+  const MusicLabPreviewSection({
+    super.key,
+    required this.locale,
+    this.scales,
+  });
 
   @override
   State<MusicLabPreviewSection> createState() => _MusicLabPreviewSectionState();
@@ -18,9 +24,29 @@ class _MusicLabPreviewSectionState extends State<MusicLabPreviewSection> {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final isWide = width >= 960;
-    final activeScale = musicLabScales.firstWhere(
+    final resolvedScales = (widget.scales != null && widget.scales!.isNotEmpty)
+        ? widget.scales!
+            .map(
+              (s) => ScalePreview(
+                id: s.id,
+                name: LocalizedText(vi: s.name.vi, en: s.name.en),
+                systemNote: LocalizedText(vi: s.systemNote.vi, en: s.systemNote.en),
+                intervals: s.intervals
+                    .map(
+                      (iv) => ScaleInterval(
+                        label: iv.label,
+                        ratio: iv.ratio,
+                        freqHz: iv.freqHz,
+                      ),
+                    )
+                    .toList(),
+              ),
+            )
+            .toList()
+        : musicLabScales;
+    final activeScale = resolvedScales.firstWhere(
       (s) => s.id == _selectedScaleId,
-      orElse: () => musicLabScales.first,
+      orElse: () => resolvedScales.first,
     );
 
     return Container(
