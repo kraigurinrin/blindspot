@@ -17,13 +17,14 @@ class CategoriesRegionsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = BlindspotPalette.of(context);
     final width = MediaQuery.sizeOf(context).width;
     final columns = width >= 1024 ? 4 : (width >= 640 ? 2 : 1);
 
     return Container(
-      decoration: const BoxDecoration(
-        color: BlindspotColors.bgLinen,
-        border: Border(bottom: BorderSide(color: BlindspotColors.borderHairline)),
+      decoration: BoxDecoration(
+        color: palette.bgLinen,
+        border: Border(bottom: BorderSide(color: palette.borderHairline)),
       ),
       padding: EdgeInsets.symmetric(
         horizontal: width >= 960 ? 48 : 20,
@@ -37,11 +38,11 @@ class CategoriesRegionsSection extends StatelessWidget {
             children: [
               Text(
                 (locale == AppLocale.vi ? 'Phân loại & Địa văn hóa' : 'Taxonomy & Geography').toUpperCase(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.4,
-                  color: BlindspotColors.accentBronze,
+                  color: palette.accentBronze,
                 ),
               ),
               const SizedBox(height: 8),
@@ -53,7 +54,7 @@ class CategoriesRegionsSection extends StatelessWidget {
                   fontFamily: BlindspotTheme.fontDisplay,
                   fontSize: width >= 960 ? 38 : 28,
                   fontWeight: FontWeight.w600,
-                  color: BlindspotColors.inkPrimary,
+                  color: palette.inkPrimary,
                 ),
               ),
               const SizedBox(height: 28),
@@ -62,11 +63,11 @@ class CategoriesRegionsSection extends StatelessWidget {
                         ? 'Bốn hệ loại nhạc cụ truyền thống'
                         : 'Four Organological Families')
                     .toUpperCase(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.0,
-                  color: BlindspotColors.inkSecondary,
+                  color: palette.inkSecondary,
                 ),
               ),
               const SizedBox(height: 14),
@@ -105,11 +106,11 @@ class CategoriesRegionsSection extends StatelessWidget {
                         ? 'Bốn không gian diễn xướng tiêu biểu'
                         : 'Four Cultural Soundscapes')
                     .toUpperCase(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.0,
-                  color: BlindspotColors.inkSecondary,
+                  color: palette.inkSecondary,
                 ),
               ),
               const SizedBox(height: 14),
@@ -157,11 +158,12 @@ class _TaxonomyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = BlindspotPalette.of(context);
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: BlindspotColors.bgPaper,
-        border: Border.all(color: BlindspotColors.borderHairline),
+        color: palette.bgPaper,
+        border: Border.all(color: palette.borderHairline),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Column(
@@ -170,37 +172,37 @@ class _TaxonomyCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-              border: Border.all(color: BlindspotColors.borderHairline),
+              border: Border.all(color: palette.borderHairline),
               borderRadius: BorderRadius.circular(2),
             ),
             child: Text(
               'H–S ${family.hornbostel}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'monospace',
                 fontSize: 11,
-                color: BlindspotColors.inkMuted,
+                color: palette.inkMuted,
               ),
             ),
           ),
           const SizedBox(height: 10),
           Text(
             locale == AppLocale.vi ? family.viName : family.enName,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: BlindspotTheme.fontDisplay,
               fontSize: 21,
               fontWeight: FontWeight.w600,
-              color: BlindspotColors.inkPrimary,
+              color: palette.inkPrimary,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             locale == AppLocale.vi ? family.enName : family.viName,
-            style: const TextStyle(fontSize: 12.5, color: BlindspotColors.inkMuted),
+            style: TextStyle(fontSize: 12.5, color: palette.inkMuted),
           ),
           const SizedBox(height: 10),
           Text(
             family.examples.resolve(locale),
-            style: const TextStyle(fontSize: 13.5, color: BlindspotColors.inkSecondary),
+            style: TextStyle(fontSize: 13.5, color: palette.inkSecondary),
           ),
         ],
       ),
@@ -216,11 +218,12 @@ class _RegionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = BlindspotPalette.of(context);
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: BlindspotColors.bgPaper,
-        border: Border.all(color: BlindspotColors.borderHairline),
+        color: palette.bgPaper,
+        border: Border.all(color: palette.borderHairline),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Column(
@@ -228,26 +231,26 @@ class _RegionCard extends StatelessWidget {
         children: [
           Text(
             region.tradition.resolve(locale),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
-              color: BlindspotColors.accentBronze,
+              color: palette.accentBronze,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             region.name.resolve(locale),
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: BlindspotTheme.fontDisplay,
               fontSize: 20,
               fontWeight: FontWeight.w600,
-              color: BlindspotColors.inkPrimary,
+              color: palette.inkPrimary,
             ),
           ),
           const SizedBox(height: 10),
           Text(
             region.summary.resolve(locale),
-            style: const TextStyle(fontSize: 13.5, color: BlindspotColors.inkSecondary),
+            style: TextStyle(fontSize: 13.5, color: palette.inkSecondary),
           ),
         ],
       ),

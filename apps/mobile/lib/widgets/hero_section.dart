@@ -16,12 +16,13 @@ class HeroSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = BlindspotPalette.of(context);
     final isWide = MediaQuery.sizeOf(context).width >= 960;
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: BlindspotColors.borderHairline),
+          bottom: BorderSide(color: palette.borderHairline),
         ),
       ),
       padding: EdgeInsets.symmetric(
@@ -67,6 +68,7 @@ class _HeroCopy extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = BlindspotPalette.of(context);
     final width = MediaQuery.sizeOf(context).width;
     final headlineSize = width >= 960 ? 52.0 : 34.0;
 
@@ -75,11 +77,11 @@ class _HeroCopy extends StatelessWidget {
       children: [
         Text(
           heroEyebrow.resolve(locale).toUpperCase(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
             letterSpacing: 1.4,
-            color: BlindspotColors.accentBronze,
+            color: palette.accentBronze,
           ),
         ),
         const SizedBox(height: 14),
@@ -91,16 +93,16 @@ class _HeroCopy extends StatelessWidget {
             height: 1.1,
             fontWeight: FontWeight.w600,
             letterSpacing: -0.6,
-            color: BlindspotColors.inkPrimary,
+            color: palette.inkPrimary,
           ),
         ),
         const SizedBox(height: 20),
         Text(
           heroSubtitle.resolve(locale),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16.5,
             height: 1.65,
-            color: BlindspotColors.inkSecondary,
+            color: palette.inkSecondary,
           ),
         ),
         const SizedBox(height: 28),
@@ -111,8 +113,8 @@ class _HeroCopy extends StatelessWidget {
             FilledButton(
               onPressed: onExploreMuseum,
               style: FilledButton.styleFrom(
-                backgroundColor: BlindspotColors.accentBronze,
-                foregroundColor: BlindspotColors.inkOnDark,
+                backgroundColor: palette.accentBronze,
+                foregroundColor: palette.inkOnDark,
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(3)),
               ),
@@ -124,9 +126,9 @@ class _HeroCopy extends StatelessWidget {
             OutlinedButton(
               onPressed: onDiscoverSounds,
               style: OutlinedButton.styleFrom(
-                foregroundColor: BlindspotColors.inkPrimary,
-                backgroundColor: BlindspotColors.bgPaper,
-                side: const BorderSide(color: BlindspotColors.borderStrong),
+                foregroundColor: palette.inkPrimary,
+                backgroundColor: palette.bgPaper,
+                side: BorderSide(color: palette.borderStrong),
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(3)),
               ),
@@ -144,8 +146,8 @@ class _HeroCopy extends StatelessWidget {
             Container(
               width: 7,
               height: 7,
-              decoration: const BoxDecoration(
-                color: BlindspotColors.accentJade,
+              decoration: BoxDecoration(
+                color: palette.accentJade,
                 shape: BoxShape.circle,
               ),
             ),
@@ -155,10 +157,10 @@ class _HeroCopy extends StatelessWidget {
                 locale == AppLocale.vi
                     ? 'Phiên bản Giới thiệu · Dữ liệu lưu trữ song ngữ Việt – Anh'
                     : 'Preview Edition · Bilingual Vietnamese–English Archive',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'monospace',
                   fontSize: 12,
-                  color: BlindspotColors.inkMuted,
+                  color: palette.inkMuted,
                 ),
               ),
             ),
@@ -176,19 +178,20 @@ class _HeroEmblemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = BlindspotPalette.of(context);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: BlindspotColors.bgPaper,
-        border: Border.all(color: BlindspotColors.borderHairline),
+        color: palette.bgPaper,
+        border: Border.all(color: palette.borderHairline),
       ),
       child: Column(
         children: [
           AspectRatio(
             aspectRatio: 1,
             child: Container(
-              color: BlindspotColors.bgLacquer,
-              child: CustomPaint(painter: _HeroHarmonicPainter()),
+              color: palette.bgLacquer,
+              child: CustomPaint(painter: _HeroHarmonicPainter(palette)),
             ),
           ),
           const SizedBox(height: 10),
@@ -197,10 +200,10 @@ class _HeroEmblemCard extends StatelessWidget {
                 ? 'Đồ họa minh họa · Họa tiết Trống đồng & Bồi âm Đàn Bầu'
                 : 'Illustrative Emblem · Bronze Drum & Monochord Harmonics',
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'monospace',
               fontSize: 11,
-              color: BlindspotColors.inkMuted,
+              color: palette.inkMuted,
             ),
           ),
         ],
@@ -210,15 +213,19 @@ class _HeroEmblemCard extends StatelessWidget {
 }
 
 class _HeroHarmonicPainter extends CustomPainter {
+  final BlindspotPalette palette;
+
+  _HeroHarmonicPainter(this.palette);
+
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final ringGold = Paint()
-      ..color = BlindspotColors.accentGold.withValues(alpha: 0.45)
+      ..color = palette.accentGold.withValues(alpha: 0.45)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.1;
     final ringIvory = Paint()
-      ..color = BlindspotColors.inkOnDark.withValues(alpha: 0.22)
+      ..color = palette.inkOnDark.withValues(alpha: 0.22)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0;
 
@@ -228,11 +235,11 @@ class _HeroHarmonicPainter extends CustomPainter {
     canvas.drawCircle(center, size.width * 0.13, ringGold);
 
     final waveMain = Paint()
-      ..color = BlindspotColors.inkOnDark.withValues(alpha: 0.85)
+      ..color = palette.inkOnDark.withValues(alpha: 0.85)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6;
     final waveHarmonic = Paint()
-      ..color = BlindspotColors.accentGold.withValues(alpha: 0.72)
+      ..color = palette.accentGold.withValues(alpha: 0.72)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
 
@@ -253,9 +260,10 @@ class _HeroHarmonicPainter extends CustomPainter {
     canvas.drawLine(Offset(left, midY), Offset(right, midY), ringIvory);
     canvas.drawPath(p1, waveMain);
     canvas.drawPath(p2, waveHarmonic);
-    canvas.drawCircle(center, 5, Paint()..color = BlindspotColors.accentGold);
+    canvas.drawCircle(center, 5, Paint()..color = palette.accentGold);
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _HeroHarmonicPainter oldDelegate) =>
+      oldDelegate.palette != palette;
 }

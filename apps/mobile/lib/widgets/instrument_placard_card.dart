@@ -18,15 +18,16 @@ class InstrumentPlacardCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = BlindspotPalette.of(context);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(4),
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: selected ? BlindspotColors.bgLinen : BlindspotColors.bgPaper,
+          color: selected ? palette.bgLinen : palette.bgPaper,
           border: Border.all(
-            color: selected ? BlindspotColors.inkPrimary : BlindspotColors.borderHairline,
+            color: selected ? palette.inkPrimary : palette.borderHairline,
             width: selected ? 1.5 : 1,
           ),
           borderRadius: BorderRadius.circular(4),
@@ -39,89 +40,89 @@ class InstrumentPlacardCard extends StatelessWidget {
               children: [
                 Text(
                   instrument.catalogCode,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'monospace',
                     fontSize: 11.5,
-                    color: BlindspotColors.inkMuted,
+                    color: palette.inkMuted,
                   ),
                 ),
                 Flexible(
                   child: Text(
                     instrument.family.resolve(locale),
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
-                      color: BlindspotColors.accentJade,
+                      color: palette.accentJade,
                     ),
                   ),
                 ),
               ],
             ),
-            const Divider(height: 20, color: BlindspotColors.borderHairline),
+            Divider(height: 20, color: palette.borderHairline),
             Container(
               height: 84,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: BlindspotColors.bgParchment,
-                border: Border.all(color: BlindspotColors.borderHairline),
+                color: palette.bgParchment,
+                border: Border.all(color: palette.borderHairline),
                 borderRadius: BorderRadius.circular(2),
               ),
-              child: CustomPaint(painter: _MotifPainter(instrument.motif)),
+              child: CustomPaint(painter: _MotifPainter(instrument.motif, palette)),
             ),
             const SizedBox(height: 16),
             Text(
               instrument.name.resolve(locale),
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: BlindspotTheme.fontDisplay,
                 fontSize: 22,
                 fontWeight: FontWeight.w600,
-                color: BlindspotColors.inkPrimary,
+                color: palette.inkPrimary,
               ),
             ),
             const SizedBox(height: 2),
             Text(
               instrument.englishSubtitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12.5,
-                color: BlindspotColors.inkMuted,
+                color: palette.inkMuted,
               ),
             ),
             const SizedBox(height: 10),
             Text(
               instrument.ethnicGroup.resolve(locale).toUpperCase(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.6,
-                color: BlindspotColors.accentBronze,
+                color: palette.accentBronze,
               ),
             ),
             const SizedBox(height: 10),
             Text(
               instrument.description.resolve(locale),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 height: 1.55,
-                color: BlindspotColors.inkSecondary,
+                color: palette.inkSecondary,
               ),
             ),
-            const Divider(height: 28, color: BlindspotColors.borderHairline),
+            Divider(height: 28, color: palette.borderHairline),
             Text(
               instrument.acousticHighlight.resolve(locale),
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'monospace',
                 fontSize: 11.5,
-                color: BlindspotColors.inkPrimary,
+                color: palette.inkPrimary,
               ),
             ),
             const SizedBox(height: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: selected ? BlindspotColors.coffee : BlindspotColors.bgParchment,
+                color: selected ? palette.coffee : palette.bgParchment,
                 border: Border.all(
-                  color: selected ? BlindspotColors.coffee : BlindspotColors.borderHairline,
+                  color: selected ? palette.coffee : palette.borderHairline,
                 ),
                 borderRadius: BorderRadius.circular(2),
               ),
@@ -134,7 +135,7 @@ class InstrumentPlacardCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: selected ? BlindspotColors.cream : BlindspotColors.inkSecondary,
+                  color: selected ? palette.cream : palette.inkSecondary,
                 ),
               ),
             ),
@@ -147,17 +148,18 @@ class InstrumentPlacardCard extends StatelessWidget {
 
 class _MotifPainter extends CustomPainter {
   final InstrumentMotif motif;
+  final BlindspotPalette palette;
 
-  _MotifPainter(this.motif);
+  _MotifPainter(this.motif, this.palette);
 
   @override
   void paint(Canvas canvas, Size size) {
     final primary = Paint()
-      ..color = BlindspotColors.inkPrimary
+      ..color = palette.inkPrimary
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.8;
     final bronze = Paint()
-      ..color = BlindspotColors.accentBronze
+      ..color = palette.accentBronze
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
 
@@ -215,7 +217,7 @@ class _MotifPainter extends CustomPainter {
         canvas.drawCircle(
           Offset(size.width * 0.36, size.height * 0.5),
           8,
-          Paint()..color = BlindspotColors.accentBronze,
+          Paint()..color = palette.accentBronze,
         );
         canvas.drawCircle(Offset(size.width * 0.64, size.height * 0.54), 18, primary);
       case InstrumentMotif.danTrung:
@@ -229,5 +231,6 @@ class _MotifPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _MotifPainter oldDelegate) => oldDelegate.motif != motif;
+  bool shouldRepaint(covariant _MotifPainter oldDelegate) =>
+      oldDelegate.motif != motif || oldDelegate.palette != palette;
 }

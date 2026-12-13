@@ -685,6 +685,8 @@ version = "0.1.0"
 dependencies = [
  "blindspot-core",
  "blindspot-instruments",
+ "serde",
+ "serde_json",
  "slint",
  "slint-build",
 ]

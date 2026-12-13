@@ -4,14 +4,18 @@ import '../theme/blindspot_theme.dart';
 
 class BlindspotAppBar extends StatelessWidget {
   final AppLocale locale;
+  final ThemeMode themeMode;
   final ValueChanged<AppLocale> onLocaleChanged;
+  final ValueChanged<ThemeMode> onThemeModeChanged;
   final VoidCallback? onOpenDrawer;
   final void Function(String sectionId) onNavigateSection;
 
   const BlindspotAppBar({
     super.key,
     required this.locale,
+    this.themeMode = ThemeMode.system,
     required this.onLocaleChanged,
+    required this.onThemeModeChanged,
     required this.onNavigateSection,
     this.onOpenDrawer,
   });
@@ -19,12 +23,13 @@ class BlindspotAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isWide = MediaQuery.sizeOf(context).width >= 960;
+    final p = BlindspotPalette.of(context);
 
     return Container(
-      decoration: const BoxDecoration(
-        color: BlindspotColors.bgParchment,
+      decoration: BoxDecoration(
+        color: p.bgParchment,
         border: Border(
-          bottom: BorderSide(color: BlindspotColors.borderHairline),
+          bottom: BorderSide(color: p.borderHairline),
         ),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -38,7 +43,7 @@ class BlindspotAppBar extends StatelessWidget {
                   children: [
                     CustomPaint(
                       size: const Size(32, 32),
-                      painter: _BrandMarkPainter(),
+                      painter: _BrandMarkPainter(p),
                     ),
                     const SizedBox(width: 12),
                     Flexible(
@@ -46,14 +51,14 @@ class BlindspotAppBar extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Text(
+                          Text(
                             'BLINDSPOT',
                             style: TextStyle(
                               fontFamily: BlindspotTheme.fontDisplay,
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 1.4,
-                              color: BlindspotColors.inkPrimary,
+                              color: p.inkPrimary,
                             ),
                           ),
                           Text(
@@ -61,9 +66,9 @@ class BlindspotAppBar extends StatelessWidget {
                                 ? 'Bảo tàng Nhạc cụ Dân tộc'
                                 : 'Vietnamese Instrument Museum',
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
-                              color: BlindspotColors.inkSecondary,
+                              color: p.inkSecondary,
                             ),
                           ),
                         ],
@@ -95,11 +100,41 @@ class BlindspotAppBar extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
               ],
+              PopupMenuButton<ThemeMode>(
+                key: const Key('theme-menu-button'),
+                initialValue: themeMode,
+                tooltip: locale == AppLocale.vi ? 'Giao diện' : 'Theme',
+                onSelected: onThemeModeChanged,
+                icon: Icon(
+                  switch (themeMode) {
+                    ThemeMode.light => Icons.light_mode_outlined,
+                    ThemeMode.dark => Icons.dark_mode_outlined,
+                    ThemeMode.system => Icons.brightness_auto_outlined,
+                  },
+                  size: 20,
+                  color: p.inkPrimary,
+                ),
+                itemBuilder: (context) => [
+                  PopupMenuItem(
+                    value: ThemeMode.system,
+                    child: Text(locale == AppLocale.vi ? 'Hệ thống' : 'System'),
+                  ),
+                  PopupMenuItem(
+                    value: ThemeMode.light,
+                    child: Text(locale == AppLocale.vi ? 'Sáng' : 'Light'),
+                  ),
+                  PopupMenuItem(
+                    value: ThemeMode.dark,
+                    child: Text(locale == AppLocale.vi ? 'Tối' : 'Dark'),
+                  ),
+                ],
+              ),
+              const SizedBox(width: 4),
               Container(
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
-                  color: BlindspotColors.bgPaper,
-                  border: Border.all(color: BlindspotColors.borderHairline),
+                  color: p.bgPaper,
+                  border: Border.all(color: p.borderHairline),
                   borderRadius: BorderRadius.circular(3),
                 ),
                 child: Row(
@@ -110,13 +145,13 @@ class BlindspotAppBar extends StatelessWidget {
                       active: locale == AppLocale.vi,
                       onTap: () => onLocaleChanged(AppLocale.vi),
                     ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 4),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: Text(
                         '/',
                         style: TextStyle(
                           fontSize: 12,
-                          color: BlindspotColors.inkMuted,
+                          color: p.inkMuted,
                         ),
                       ),
                     ),
@@ -132,7 +167,7 @@ class BlindspotAppBar extends StatelessWidget {
                 const SizedBox(width: 8),
                 IconButton(
                   onPressed: onOpenDrawer,
-                  icon: const Icon(Icons.menu, color: BlindspotColors.inkPrimary),
+                  icon: Icon(Icons.menu, color: p.inkPrimary),
                   tooltip: locale == AppLocale.vi ? 'Mở menu' : 'Open menu',
                 ),
               ],
@@ -152,10 +187,11 @@ class _NavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = BlindspotPalette.of(context);
     return TextButton(
       onPressed: onTap,
       style: TextButton.styleFrom(
-        foregroundColor: BlindspotColors.inkSecondary,
+        foregroundColor: p.inkSecondary,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
       child: Text(
@@ -179,13 +215,14 @@ class _LangButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = BlindspotPalette.of(context);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(2),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: active ? BlindspotColors.bgLacquer : Colors.transparent,
+          color: active ? p.bgLacquer : Colors.transparent,
           borderRadius: BorderRadius.circular(2),
         ),
         child: Text(
@@ -194,7 +231,7 @@ class _LangButton extends StatelessWidget {
             fontFamily: 'monospace',
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: active ? BlindspotColors.inkOnDark : BlindspotColors.inkMuted,
+            color: active ? p.inkOnDark : p.inkMuted,
           ),
         ),
       ),
@@ -203,19 +240,22 @@ class _LangButton extends StatelessWidget {
 }
 
 class _BrandMarkPainter extends CustomPainter {
+  final BlindspotPalette p;
+  _BrandMarkPainter(this.p);
+
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final outer = Paint()
-      ..color = BlindspotColors.inkPrimary
+      ..color = p.inkPrimary
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4;
     final bronze = Paint()
-      ..color = BlindspotColors.accentBronze
+      ..color = p.accentBronze
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
     final core = Paint()
-      ..color = BlindspotColors.accentBronze
+      ..color = p.accentBronze
       ..style = PaintingStyle.fill;
 
     canvas.drawCircle(center, size.width * 0.44, outer);
@@ -224,5 +264,5 @@ class _BrandMarkPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _BrandMarkPainter oldDelegate) => oldDelegate.p != p;
 }

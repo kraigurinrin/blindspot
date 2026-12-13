@@ -4,7 +4,7 @@
 
 | Feature ID | Feature Name | Web (`apps/web`) | Android / iOS (`apps/mobile`) | Windows (`apps/windows`) | Shared Rust Core | Status | Differences & Notes |
 |---|---|---|---|---|---|---|---|
-| `F-01` | **Header & Bilingual Switch (`VI \| EN`)** | `SiteHeader.svelte` | `BlindspotAppBar` (`blindspot_app_bar.dart`) | `home.slint` header | `blindspot-core::Language` | **COMPLETE** | Web has 6 anchor links; Mobile/Windows have 5–6 section jumps |
+| `F-01` | **Header, Bilingual (`EN \| VI`) & Theme (`System \| Light \| Dark`)** | `SiteHeader.svelte` + `theme/store.ts` + `i18n/store.ts` | `BlindspotAppBar` + `BlindspotPalette` + `PreferencesStore` | `home.slint` + `prefs.rs` | `blindspot-core::Language`, `ThemePreference` | **COMPLETE** | English + System theme default on first launch; Light/Dark/System & EN/VI persist locally and independently |
 | `F-02` | **Hero Section** | `HeroSection.svelte` | `HeroSection` (`hero_section.dart`) | `home.slint` hero band | `canonical_homepage_data()` | **COMPLETE** | Identical copy, CTAs, and lacquer emblem motif |
 | `F-03` | **Featured Instruments (6)** | `FeaturedInstruments.svelte` | `FeaturedInstrumentsSection` | `home.slint` + `main.rs` | `SampleInstrumentRepository` | **COMPLETE** | Same 6 IDs (`dan-bau`, `dan-tranh`, `dan-tinh`, `khen-mong`, `cong-chieng`, `dan-trung`) |
 | `F-04` | **54 Ethnic Groups Library** | `LibraryExplorer.svelte` | `EthnicLibrarySection` | `home.slint` + `main.rs` | `ethnic_54.rs` (54 groups) | **PARTIAL** | Web includes Web Audio playback & 3D slot inspector; Mobile/Windows show catalog + 3D GLB status |

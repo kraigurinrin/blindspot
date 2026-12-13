@@ -407,7 +407,7 @@
     left: 0.85rem;
     bottom: 0.85rem;
     padding: 0.4rem 0.75rem;
-    background-color: rgba(255, 253, 248, 0.94);
+    background-color: var(--bg-paper-translucent);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
     font-size: 0.78rem;

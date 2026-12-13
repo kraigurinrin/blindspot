@@ -78,7 +78,25 @@ def main() -> int:
     for rid in expected_regions:
         assert f'id: "{rid}".into()' in rust_sound_map, f"Missing region '{rid}' in Rust sound_map.rs"
 
-    print("Cross-platform consistency verified: 6 featured IDs, 54 ethnic IDs, 63 provinces, 8 regions, 31 3D models, and design tokens match.")
+    # 6. Verify English default & Dark Mode across Web, Rust Core, Flutter, and Windows
+    rust_core = read("crates/blindspot-core/src/lib.rs")
+    web_i18n = read("apps/web/src/lib/i18n/store.ts")
+    web_theme = read("apps/web/src/lib/theme/store.ts")
+    flutter_prefs = read("apps/mobile/lib/services/preferences_service.dart")
+    win_prefs = read("apps/windows/src/prefs.rs")
+
+    assert "default_language: Language::En" in rust_core, "Rust Core must default to English"
+    assert "return 'en';" in web_i18n, "Web i18n store must default to English"
+    assert "[data-theme='dark']" in web_css, "Web tokens.css missing dark theme"
+    assert "readInitialPreference" in web_theme and "'system'" in web_theme, "Web theme store must default to system"
+    assert "BlindspotTheme.dark()" in read("apps/mobile/lib/main.dart"), "Flutter MaterialApp missing darkTheme"
+    assert "this.locale = AppLocale.en" in flutter_prefs, "Flutter prefs must default to English"
+    assert "this.themeMode = ThemeMode.system" in flutter_prefs, "Flutter prefs must default to System"
+    assert "language: Language::En" in win_prefs, "Windows prefs must default to English"
+    assert "theme: ThemePreference::System" in win_prefs, "Windows prefs must default to System"
+    assert "is-dark" in slint_ui and "set-theme-mode" in slint_ui, "Windows Slint UI missing dark mode"
+
+    print("Cross-platform consistency verified: 6 featured IDs, 54 ethnic IDs, 63 provinces, 8 regions, 31 3D models, design tokens, English default, and Dark Mode match.")
     return 0
 
 

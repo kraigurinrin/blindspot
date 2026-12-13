@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../l10n/homepage_data.dart';
 import '../src/rust/api.dart'
-    show FfiSoundMapData, FfiSoundMapEthnicGroup, FfiSoundMapProvince, FfiSoundMapRegion;
+    show FfiSoundMapData, FfiSoundMapEthnicGroup, FfiSoundMapProvince;
 import '../theme/blindspot_theme.dart';
 
 class SoundMapSection extends StatefulWidget {
@@ -38,14 +38,15 @@ class _SoundMapSectionState extends State<SoundMapSection> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = BlindspotPalette.of(context);
     final width = MediaQuery.sizeOf(context).width;
     final isWide = width >= 960;
     final data = widget.data;
 
     return Container(
-      decoration: const BoxDecoration(
-        color: BlindspotColors.bgParchment,
-        border: Border(bottom: BorderSide(color: BlindspotColors.borderHairline)),
+      decoration: BoxDecoration(
+        color: palette.bgParchment,
+        border: Border(bottom: BorderSide(color: palette.borderHairline)),
       ),
       padding: EdgeInsets.symmetric(horizontal: isWide ? 48 : 20, vertical: 64),
       child: Center(
@@ -59,11 +60,11 @@ class _SoundMapSectionState extends State<SoundMapSection> {
                         ? 'Bản đồ Âm thanh Việt Nam'
                         : 'Interactive Vietnam Sound Map')
                     .toUpperCase(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.4,
-                  color: BlindspotColors.accentBronze,
+                  color: palette.accentBronze,
                 ),
               ),
               const SizedBox(height: 8),
@@ -75,25 +76,25 @@ class _SoundMapSectionState extends State<SoundMapSection> {
                   fontFamily: BlindspotTheme.fontDisplay,
                   fontSize: isWide ? 36 : 26,
                   fontWeight: FontWeight.w600,
-                  color: BlindspotColors.inkPrimary,
+                  color: palette.inkPrimary,
                 ),
               ),
               const SizedBox(height: 24),
               if (widget.isLoading)
-                const Center(
-                  child: CircularProgressIndicator(color: BlindspotColors.accentBronze),
+                Center(
+                  child: CircularProgressIndicator(color: palette.accentBronze),
                 )
               else if (widget.errorMessage != null)
                 Text(
                   widget.errorMessage!,
-                  style: const TextStyle(color: BlindspotColors.accentVermilion),
+                  style: TextStyle(color: palette.accentVermilion),
                 )
               else if (data == null || data.regions.isEmpty)
                 Text(
                   widget.locale == AppLocale.vi
                       ? 'Chưa có dữ liệu Bản đồ Âm thanh.'
                       : 'No Sound Map data available.',
-                  style: const TextStyle(color: BlindspotColors.inkSecondary),
+                  style: TextStyle(color: palette.inkSecondary),
                 )
               else
                 _buildContent(context, data, isWide),
@@ -105,6 +106,7 @@ class _SoundMapSectionState extends State<SoundMapSection> {
   }
 
   Widget _buildContent(BuildContext context, FfiSoundMapData data, bool isWide) {
+    final palette = BlindspotPalette.of(context);
     final region = data.regions.firstWhere(
       (r) => r.id == _selectedRegionId,
       orElse: () => data.regions.first,
@@ -125,8 +127,8 @@ class _SoundMapSectionState extends State<SoundMapSection> {
     final mapPanel = Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: BlindspotColors.bgPaper,
-        border: Border.all(color: BlindspotColors.borderHairline),
+        color: palette.bgPaper,
+        border: Border.all(color: palette.borderHairline),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Column(
@@ -159,6 +161,7 @@ class _SoundMapSectionState extends State<SoundMapSection> {
                   },
                   child: CustomPaint(
                     painter: _WoodenMapPainter(
+                      palette: palette,
                       provinces: data.provinces,
                       selectedRegionId: region.id,
                       selectedProvinceId: _selectedProvinceId,
@@ -174,11 +177,11 @@ class _SoundMapSectionState extends State<SoundMapSection> {
             selectedProvince != null
                 ? '${selectedProvince.fullName} · ${widget.locale == AppLocale.vi ? region.name.vi : region.name.en}'
                 : (widget.locale == AppLocale.vi ? region.name.vi : region.name.en),
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'monospace',
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: BlindspotColors.accentBronze,
+              color: palette.accentBronze,
             ),
           ),
         ],
@@ -196,11 +199,11 @@ class _SoundMapSectionState extends State<SoundMapSection> {
             return ChoiceChip(
               label: Text(widget.locale == AppLocale.vi ? r.name.vi : r.name.en),
               selected: selected,
-              selectedColor: BlindspotColors.coffee,
-              backgroundColor: BlindspotColors.bgPaper,
+              selectedColor: palette.coffee,
+              backgroundColor: palette.bgPaper,
               labelStyle: TextStyle(
                 fontSize: 12.5,
-                color: selected ? BlindspotColors.cream : BlindspotColors.inkPrimary,
+                color: selected ? palette.cream : palette.inkPrimary,
               ),
               onSelected: (_) => setState(() {
                 _selectedRegionId = r.id;
@@ -218,7 +221,7 @@ class _SoundMapSectionState extends State<SoundMapSection> {
                 : 'Search province (e.g. Hà Nội, Huế, Đắk Lắk)...',
             border: const OutlineInputBorder(),
             filled: true,
-            fillColor: BlindspotColors.bgPaper,
+            fillColor: palette.bgPaper,
           ),
           onChanged: (val) => setState(() => _searchQuery = val),
         ),
@@ -227,8 +230,8 @@ class _SoundMapSectionState extends State<SoundMapSection> {
           width: double.infinity,
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: BlindspotColors.bgPaper,
-            border: Border.all(color: BlindspotColors.borderHairline),
+            color: palette.bgPaper,
+            border: Border.all(color: palette.borderHairline),
             borderRadius: BorderRadius.circular(4),
           ),
           child: Column(
@@ -245,20 +248,20 @@ class _SoundMapSectionState extends State<SoundMapSection> {
               const SizedBox(height: 6),
               Text(
                 region.provinces,
-                style: const TextStyle(fontSize: 12.5, color: BlindspotColors.inkMuted),
+                style: TextStyle(fontSize: 12.5, color: palette.inkMuted),
               ),
-              const Divider(height: 20, color: BlindspotColors.borderHairline),
+              Divider(height: 20, color: palette.borderHairline),
               Text(
                 region.soundscape,
-                style: const TextStyle(fontSize: 14, color: BlindspotColors.inkSecondary),
+                style: TextStyle(fontSize: 14, color: palette.inkSecondary),
               ),
               const SizedBox(height: 8),
               Text(
                 '${widget.locale == AppLocale.vi ? "Nhạc cụ đại diện" : "Representative Instrument"}: ${region.synthKey}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'monospace',
                   fontSize: 12,
-                  color: BlindspotColors.accentJade,
+                  color: palette.accentJade,
                 ),
               ),
             ],
@@ -272,7 +275,7 @@ class _SoundMapSectionState extends State<SoundMapSection> {
             final active = p.id == _selectedProvinceId;
             return ActionChip(
               label: Text(p.fullName, style: const TextStyle(fontSize: 11.5)),
-              backgroundColor: active ? BlindspotColors.bgLinen : BlindspotColors.bgPaper,
+              backgroundColor: active ? palette.bgLinen : palette.bgPaper,
               onPressed: () => setState(() {
                 _selectedRegionId = p.regionId;
                 _selectedProvinceId = p.id;
@@ -293,7 +296,7 @@ class _SoundMapSectionState extends State<SoundMapSection> {
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
                   '• ${e.name} — ${e.primaryInstrument}',
-                  style: const TextStyle(fontSize: 13, color: BlindspotColors.inkSecondary),
+                  style: TextStyle(fontSize: 13, color: palette.inkSecondary),
                 ),
               ),
             ),
@@ -323,12 +326,14 @@ class _SoundMapSectionState extends State<SoundMapSection> {
 }
 
 class _WoodenMapPainter extends CustomPainter {
+  final BlindspotPalette palette;
   final List<FfiSoundMapProvince> provinces;
   final String selectedRegionId;
   final String? selectedProvinceId;
   final Color Function(String) woodColorFor;
 
   _WoodenMapPainter({
+    required this.palette,
     required this.provinces,
     required this.selectedRegionId,
     required this.selectedProvinceId,
@@ -342,7 +347,7 @@ class _WoodenMapPainter extends CustomPainter {
 
     canvas.drawRect(
       Offset.zero & size,
-      Paint()..color = BlindspotColors.cream,
+      Paint()..color = palette.cream,
     );
 
     for (final p in provinces) {
@@ -355,7 +360,7 @@ class _WoodenMapPainter extends CustomPainter {
         ..color = inRegion ? base : base.withValues(alpha: 0.45)
         ..style = PaintingStyle.fill;
       final stroke = Paint()
-        ..color = isPicked ? BlindspotColors.tangerine : BlindspotColors.coffee
+        ..color = isPicked ? palette.tangerine : palette.coffee
         ..style = PaintingStyle.stroke
         ..strokeWidth = isPicked ? 2.2 : (inRegion ? 1.2 : 0.6);
 
@@ -367,6 +372,7 @@ class _WoodenMapPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _WoodenMapPainter oldDelegate) =>
+      oldDelegate.palette != palette ||
       oldDelegate.selectedRegionId != selectedRegionId ||
       oldDelegate.selectedProvinceId != selectedProvinceId;
 }

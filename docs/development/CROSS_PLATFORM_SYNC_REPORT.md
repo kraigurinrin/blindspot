@@ -2,7 +2,8 @@
 
 ## 1. Synchronization Status Summary
 - **Fully Synchronized (Web, Android/iOS, Windows):**
-  - **Design System:** Cream, Coffee & Ink palette (`#FBF5E7`, `#3D2800`, `#604106`, `#000000`) and typography hierarchy documented in `CROSS_PLATFORM_DESIGN_SYSTEM.md`.
+  - **Design System & Dark Mode:** Cream, Coffee & Ink Light palette (`#FBF5E7`, `#3D2800`, `#604106`, `#000000`) and Lacquer & Espresso Dark palette (`#14100B`, `#251D14`, `#FBF5E7`, `#E2A856`) with `System | Light | Dark` (default `System`) documented in `CROSS_PLATFORM_DESIGN_SYSTEM.md` and `CROSS_PLATFORM_THEME_AND_LOCALE.md`.
+  - **English Default & Local Persistence:** All platforms default to English (`en`) and `System` theme on first launch, preserving explicit `en`/`vi` and `light`/`dark`/`system` selections independently offline.
   - **Core Homepage Sections:** Header (`VI | EN`), Hero, Featured Instruments (6 identical IDs), 54 Ethnic Groups Library, Categories & Cultural Regions (4+4), Music Lab Preview (3 scales), AI Recognition Preview (3 steps), Heritage Mission (3 pillars), and Footer.
   - **Wooden Sound Map (`F-10`, Partial):** 8 cultural regions, 63 provinces, ethnic group links, and soundscape/instrument metadata ported to Rust Core (`sound_map.rs`), Flutter (`SoundMapSection`), and Windows (`home.slint`); Web Audio synth playback remains Web-only.
   - **3D Instrument Assets:** 31 Draco-compressed GLBs + `VISUAL_ATTRIBUTION.md` + `manifest.json` packaged and checksum-validated across Web, Mobile, and Windows.

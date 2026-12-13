@@ -1,8 +1,9 @@
 mod assets;
+mod prefs;
 
 use std::rc::Rc;
 
-use blindspot_core::Language;
+use blindspot_core::{Language, ThemePreference};
 use blindspot_instruments::{
     ethnic_54::all_54_ethnic_groups, homepage::canonical_homepage_data, sound_map::sound_map_data,
     InstrumentRepository, ProvenanceStatus, SampleInstrumentRepository,
@@ -326,22 +327,59 @@ fn apply_state(window: &BlindspotHomeWindow, lang: Language) {
     }
 }
 
+fn apply_theme(window: &BlindspotHomeWindow, pref: ThemePreference) {
+    window.set_theme_mode(SharedString::from(pref.code()));
+    window.set_is_dark(prefs::resolve_is_dark(pref));
+}
+
 fn main() -> Result<(), slint::PlatformError> {
+    let prefs_path = prefs::default_prefs_path();
+    let initial_prefs = prefs::load_preferences(&prefs_path);
+
     let window = BlindspotHomeWindow::new()?;
-    apply_state(&window, Language::Vi);
+    apply_theme(&window, initial_prefs.theme);
+    apply_state(&window, initial_prefs.language);
 
     let weak_lang = window.as_weak();
+    let prefs_path_lang = prefs_path.clone();
     window.on_toggle_language(move |code| {
         if let Some(win) = weak_lang.upgrade() {
-            let lang = Language::from_code(code.as_str()).unwrap_or(Language::Vi);
+            let lang = Language::from_code(code.as_str()).unwrap_or(Language::En);
+            let theme = ThemePreference::from_code(win.get_theme_mode().as_str())
+                .unwrap_or(ThemePreference::System);
+            prefs::save_preferences(
+                &prefs_path_lang,
+                &prefs::WindowPreferences {
+                    language: lang,
+                    theme,
+                },
+            );
             apply_state(&win, lang);
+        }
+    });
+
+    let weak_theme = window.as_weak();
+    let prefs_path_theme = prefs_path.clone();
+    window.on_set_theme_mode(move |mode| {
+        if let Some(win) = weak_theme.upgrade() {
+            let theme =
+                ThemePreference::from_code(mode.as_str()).unwrap_or(ThemePreference::System);
+            let lang = Language::from_code(win.get_current_lang().as_str()).unwrap_or(Language::En);
+            prefs::save_preferences(
+                &prefs_path_theme,
+                &prefs::WindowPreferences {
+                    language: lang,
+                    theme,
+                },
+            );
+            apply_theme(&win, theme);
         }
     });
 
     let weak_retry = window.as_weak();
     window.on_retry_load(move || {
         if let Some(win) = weak_retry.upgrade() {
-            let lang = Language::from_code(win.get_current_lang().as_str()).unwrap_or(Language::Vi);
+            let lang = Language::from_code(win.get_current_lang().as_str()).unwrap_or(Language::En);
             apply_state(&win, lang);
         }
     });
@@ -349,7 +387,7 @@ fn main() -> Result<(), slint::PlatformError> {
     let weak_select = window.as_weak();
     window.on_select_instrument(move |id| {
         if let Some(win) = weak_select.upgrade() {
-            let lang = Language::from_code(win.get_current_lang().as_str()).unwrap_or(Language::Vi);
+            let lang = Language::from_code(win.get_current_lang().as_str()).unwrap_or(Language::En);
             apply_selected_instrument(&win, lang, id.as_str());
         }
     });
@@ -357,7 +395,7 @@ fn main() -> Result<(), slint::PlatformError> {
     let weak_scale = window.as_weak();
     window.on_select_scale(move |scale_id| {
         if let Some(win) = weak_scale.upgrade() {
-            let lang = Language::from_code(win.get_current_lang().as_str()).unwrap_or(Language::Vi);
+            let lang = Language::from_code(win.get_current_lang().as_str()).unwrap_or(Language::En);
             apply_scale(&win, lang, scale_id.as_str());
         }
     });

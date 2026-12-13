@@ -17,11 +17,19 @@ import '../widgets/sound_map_section.dart';
 class HomePage extends StatefulWidget {
   final BlindspotCoreGateway gateway;
   final String? initialError;
+  final AppLocale locale;
+  final ThemeMode themeMode;
+  final ValueChanged<AppLocale>? onLocaleChanged;
+  final ValueChanged<ThemeMode>? onThemeModeChanged;
 
   const HomePage({
     super.key,
     required this.gateway,
     this.initialError,
+    this.locale = AppLocale.en,
+    this.themeMode = ThemeMode.system,
+    this.onLocaleChanged,
+    this.onThemeModeChanged,
   });
 
   @override
@@ -29,13 +37,14 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  AppLocale _locale = AppLocale.vi;
   bool _isLoading = true;
   String? _errorMessage;
   List<FeaturedInstrument> _instruments = const [];
   FfiHomepageData? _homepageData;
   FfiSoundMapData? _soundMapData;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  AppLocale get _locale => widget.locale;
 
   final _featuredKey = GlobalKey();
   final _soundMapKey = GlobalKey();
@@ -102,10 +111,11 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final p = BlindspotPalette.of(context);
     return Scaffold(
       key: _scaffoldKey,
       endDrawer: Drawer(
-        backgroundColor: BlindspotColors.bgPaper,
+        backgroundColor: p.bgPaper,
         child: SafeArea(
           child: ListView(
             padding: const EdgeInsets.symmetric(vertical: 16),
@@ -145,6 +155,44 @@ class _HomePageState extends State<HomePage> {
                   _scrollTo('heritage');
                 },
               ),
+              Divider(color: p.borderHairline),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _locale == AppLocale.vi ? 'Giao diện' : 'Appearance',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: p.inkMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        ChoiceChip(
+                          label: Text(_locale == AppLocale.vi ? 'Hệ thống' : 'System'),
+                          selected: widget.themeMode == ThemeMode.system,
+                          onSelected: (_) => widget.onThemeModeChanged?.call(ThemeMode.system),
+                        ),
+                        ChoiceChip(
+                          label: Text(_locale == AppLocale.vi ? 'Sáng' : 'Light'),
+                          selected: widget.themeMode == ThemeMode.light,
+                          onSelected: (_) => widget.onThemeModeChanged?.call(ThemeMode.light),
+                        ),
+                        ChoiceChip(
+                          label: Text(_locale == AppLocale.vi ? 'Tối' : 'Dark'),
+                          selected: widget.themeMode == ThemeMode.dark,
+                          onSelected: (_) => widget.onThemeModeChanged?.call(ThemeMode.dark),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -154,7 +202,9 @@ class _HomePageState extends State<HomePage> {
           children: [
             BlindspotAppBar(
               locale: _locale,
-              onLocaleChanged: (next) => setState(() => _locale = next),
+              themeMode: widget.themeMode,
+              onLocaleChanged: (next) => widget.onLocaleChanged?.call(next),
+              onThemeModeChanged: (next) => widget.onThemeModeChanged?.call(next),
               onNavigateSection: _scrollTo,
               onOpenDrawer: () => _scaffoldKey.currentState?.openEndDrawer(),
             ),
@@ -231,12 +281,13 @@ class _DrawerNavTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = BlindspotPalette.of(context);
     return ListTile(
       title: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontWeight: FontWeight.w500,
-          color: BlindspotColors.inkPrimary,
+          color: p.inkPrimary,
         ),
       ),
       onTap: onTap,

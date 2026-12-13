@@ -9,6 +9,7 @@ class HeritageMissionSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = BlindspotPalette.of(context);
     final width = MediaQuery.sizeOf(context).width;
     final columns = width >= 768 ? 3 : 1;
 
@@ -37,9 +38,9 @@ class HeritageMissionSection extends StatelessWidget {
     ];
 
     return Container(
-      decoration: const BoxDecoration(
-        color: BlindspotColors.bgLinen,
-        border: Border(bottom: BorderSide(color: BlindspotColors.borderHairline)),
+      decoration: BoxDecoration(
+        color: palette.bgLinen,
+        border: Border(bottom: BorderSide(color: palette.borderHairline)),
       ),
       padding: EdgeInsets.symmetric(
         horizontal: width >= 960 ? 48 : 20,
@@ -56,11 +57,11 @@ class HeritageMissionSection extends StatelessWidget {
                         ? 'Chuẩn mực Tư liệu & Bảo tồn'
                         : 'Preservation & Provenance')
                     .toUpperCase(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.4,
-                  color: BlindspotColors.accentBronze,
+                  color: palette.accentBronze,
                 ),
               ),
               const SizedBox(height: 8),
@@ -72,7 +73,7 @@ class HeritageMissionSection extends StatelessWidget {
                   fontFamily: BlindspotTheme.fontDisplay,
                   fontSize: width >= 960 ? 38 : 28,
                   fontWeight: FontWeight.w600,
-                  color: BlindspotColors.inkPrimary,
+                  color: palette.inkPrimary,
                 ),
               ),
               const SizedBox(height: 32),
@@ -90,8 +91,8 @@ class HeritageMissionSection extends StatelessWidget {
                             child: Container(
                               padding: const EdgeInsets.all(22),
                               decoration: BoxDecoration(
-                                color: BlindspotColors.bgPaper,
-                                border: Border.all(color: BlindspotColors.borderHairline),
+                                color: palette.bgPaper,
+                                border: Border.all(color: palette.borderHairline),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Column(
@@ -99,30 +100,30 @@ class HeritageMissionSection extends StatelessWidget {
                                 children: [
                                   Text(
                                     p.$1,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontFamily: BlindspotTheme.fontDisplay,
                                       fontSize: 20,
                                       fontWeight: FontWeight.w700,
-                                      color: BlindspotColors.accentBronze,
+                                      color: palette.accentBronze,
                                     ),
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
                                     p.$2,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontFamily: BlindspotTheme.fontDisplay,
                                       fontSize: 21,
                                       fontWeight: FontWeight.w600,
-                                      color: BlindspotColors.inkPrimary,
+                                      color: palette.inkPrimary,
                                     ),
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
                                     p.$3,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 14,
                                       height: 1.6,
-                                      color: BlindspotColors.inkSecondary,
+                                      color: palette.inkSecondary,
                                     ),
                                   ),
                                 ],

@@ -9,10 +9,11 @@ class SiteFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = BlindspotPalette.of(context);
     final width = MediaQuery.sizeOf(context).width;
 
     return Container(
-      color: BlindspotColors.bgLacquer,
+      color: palette.bgLacquer,
       padding: EdgeInsets.symmetric(
         horizontal: width >= 960 ? 48 : 20,
         vertical: 48,
@@ -23,14 +24,14 @@ class SiteFooter extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'BLINDSPOT',
                 style: TextStyle(
                   fontFamily: BlindspotTheme.fontDisplay,
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.4,
-                  color: BlindspotColors.inkOnDark,
+                  color: palette.inkOnDark,
                 ),
               ),
               const SizedBox(height: 8),
@@ -38,9 +39,9 @@ class SiteFooter extends StatelessWidget {
                 locale == AppLocale.vi
                     ? 'Nền tảng bảo tồn số và nghiên cứu âm học nhạc cụ truyền thống Việt Nam.'
                     : 'A cultural preservation platform for Vietnamese traditional musical instruments and acoustic study.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
-                  color: BlindspotColors.inkOnDarkMuted,
+                  color: palette.inkOnDarkMuted,
                 ),
               ),
               const SizedBox(height: 14),
@@ -48,10 +49,10 @@ class SiteFooter extends StatelessWidget {
                 locale == AppLocale.vi
                     ? 'Kiến trúc đa nền tảng: Web (SvelteKit) · Android · iOS · Windows (Flutter + Rust Core)'
                     : 'Cross-platform architecture: Web (SvelteKit) · Android · iOS · Windows (Flutter + Rust Core)',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'monospace',
                   fontSize: 11.5,
-                  color: BlindspotColors.accentGold,
+                  color: palette.accentGold,
                 ),
               ),
               const SizedBox(height: 12),
@@ -59,9 +60,9 @@ class SiteFooter extends StatelessWidget {
                 locale == AppLocale.vi
                     ? 'Giai đoạn 1: Trang chủ đa nền tảng & Tài liệu Kiến trúc/Thiết kế. Đồ họa vector là minh họa khái niệm nội bộ.'
                     : 'Phase 1: Cross-platform Homepage & Architecture/Design System. Vector emblems are internal conceptual illustrations.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
-                  color: BlindspotColors.inkOnDarkMuted,
+                  color: palette.inkOnDarkMuted,
                 ),
               ),
             ],

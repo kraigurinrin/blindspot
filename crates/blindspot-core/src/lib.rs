@@ -7,9 +7,42 @@ use thiserror::Error;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum Language {
-    #[default]
     Vi,
+    #[default]
     En,
+}
+
+/// Supported UI theme preferences across all Blindspot platforms.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum ThemePreference {
+    #[default]
+    System,
+    Light,
+    Dark,
+}
+
+impl ThemePreference {
+    /// Returns the canonical preference string (`"system"`, `"light"`, or `"dark"`).
+    pub const fn code(self) -> &'static str {
+        match self {
+            Self::System => "system",
+            Self::Light => "light",
+            Self::Dark => "dark",
+        }
+    }
+
+    /// Parses a theme preference code case-insensitively.
+    pub fn from_code(code: &str) -> Result<Self, BlindspotError> {
+        match code.trim().to_ascii_lowercase().as_str() {
+            "system" => Ok(Self::System),
+            "light" => Ok(Self::Light),
+            "dark" => Ok(Self::Dark),
+            other => Err(BlindspotError::Validation(format!(
+                "Unsupported theme preference: {other}"
+            ))),
+        }
+    }
 }
 
 impl Language {
@@ -87,7 +120,7 @@ impl Default for AppInfo {
                 "Bảo tàng số & Phòng thí nghiệm Âm học Nhạc cụ Dân tộc Việt Nam",
                 "Digital Museum & Acoustic Laboratory for Vietnamese Traditional Instruments",
             ),
-            default_language: Language::Vi,
+            default_language: Language::En,
         }
     }
 }
@@ -95,14 +128,18 @@ impl Default for AppInfo {
 /// Runtime configuration shared across client applications.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AppConfig {
+    #[serde(default)]
     pub language: Language,
+    #[serde(default)]
+    pub theme_preference: ThemePreference,
     pub offline_mode_preferred: bool,
 }
 
 impl Default for AppConfig {
     fn default() -> Self {
         Self {
-            language: Language::Vi,
+            language: Language::En,
+            theme_preference: ThemePreference::System,
             offline_mode_preferred: true,
         }
     }
@@ -141,6 +178,27 @@ mod tests {
     fn default_app_info_is_bilingual() {
         let info = AppInfo::default();
         assert_eq!(info.name, "Blindspot");
+        assert_eq!(info.default_language, Language::En);
         assert!(info.tagline.is_complete());
+    }
+
+    #[test]
+    fn default_config_and_theme_preference_work() {
+        let cfg = AppConfig::default();
+        assert_eq!(cfg.language, Language::En);
+        assert_eq!(cfg.theme_preference, ThemePreference::System);
+        assert_eq!(
+            ThemePreference::from_code("DARK"),
+            Ok(ThemePreference::Dark)
+        );
+        assert_eq!(
+            ThemePreference::from_code("light"),
+            Ok(ThemePreference::Light)
+        );
+        assert_eq!(
+            ThemePreference::from_code("system"),
+            Ok(ThemePreference::System)
+        );
+        assert!(ThemePreference::from_code("sepia").is_err());
     }
 }

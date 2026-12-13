@@ -22,6 +22,7 @@ class _MusicLabPreviewSectionState extends State<MusicLabPreviewSection> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = BlindspotPalette.of(context);
     final width = MediaQuery.sizeOf(context).width;
     final isWide = width >= 960;
     final resolvedScales = (widget.scales != null && widget.scales!.isNotEmpty)
@@ -50,9 +51,9 @@ class _MusicLabPreviewSectionState extends State<MusicLabPreviewSection> {
     );
 
     return Container(
-      decoration: const BoxDecoration(
-        color: BlindspotColors.bgLacquer,
-        border: Border(bottom: BorderSide(color: BlindspotColors.borderDarkHairline)),
+      decoration: BoxDecoration(
+        color: palette.bgLacquer,
+        border: Border(bottom: BorderSide(color: palette.borderDarkHairline)),
       ),
       padding: EdgeInsets.symmetric(
         horizontal: isWide ? 48 : 20,
@@ -103,6 +104,7 @@ class _LabCopy extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = BlindspotPalette.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -111,11 +113,11 @@ class _LabCopy extends StatelessWidget {
                   ? 'Phòng Thí nghiệm Âm nhạc · Xem trước'
                   : 'Music Lab · Conceptual Preview')
               .toUpperCase(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
             letterSpacing: 1.4,
-            color: BlindspotColors.accentGold,
+            color: palette.accentGold,
           ),
         ),
         const SizedBox(height: 10),
@@ -123,12 +125,12 @@ class _LabCopy extends StatelessWidget {
           locale == AppLocale.vi
               ? 'Âm học truyền thống vượt ra ngoài hệ bình quân 12 cung'
               : 'Traditional Acoustics Beyond 12-Tone Equal Temperament',
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: BlindspotTheme.fontDisplay,
             fontSize: 34,
             height: 1.15,
             fontWeight: FontWeight.w600,
-            color: BlindspotColors.inkOnDark,
+            color: palette.inkOnDark,
           ),
         ),
         const SizedBox(height: 16),
@@ -136,10 +138,10 @@ class _LabCopy extends StatelessWidget {
           locale == AppLocale.vi
               ? 'Nhiều nhạc cụ Việt Nam sử dụng quãng trung tính, luyến vi cung (nhấn) và chuỗi bồi âm tự nhiên. Phòng Âm nhạc đang được thiết kế trên lõi Rust DSP (WebAssembly & Native) để phân tích cao độ, thang âm, FFT và phổ âm.'
               : 'Vietnamese traditional music relies on neutral intervals, microtonal pitch bending (nhấn), and natural overtone series. Our upcoming Rust DSP Music Lab will bring pitch tracking, scale comparison, FFT, and spectrogram analysis.',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15.5,
             height: 1.65,
-            color: BlindspotColors.inkOnDarkMuted,
+            color: palette.inkOnDarkMuted,
           ),
         ),
       ],
@@ -162,11 +164,12 @@ class _LabPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = BlindspotPalette.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: BlindspotColors.bgLacquerElevated,
-        border: Border.all(color: BlindspotColors.borderDarkHairline),
+        color: palette.bgLacquerElevated,
+        border: Border.all(color: palette.borderDarkHairline),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Column(
@@ -175,25 +178,25 @@ class _LabPanel extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'DSP-PREVIEW · NON-12-TET',
                 style: TextStyle(
                   fontFamily: 'monospace',
                   fontSize: 11,
-                  color: BlindspotColors.inkOnDarkMuted,
+                  color: palette.inkOnDarkMuted,
                 ),
               ),
               Text(
                 locale == AppLocale.vi ? 'Minh họa khái niệm' : 'Illustrative Preview',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'monospace',
                   fontSize: 11,
-                  color: BlindspotColors.inkOnDarkMuted,
+                  color: palette.inkOnDarkMuted,
                 ),
               ),
             ],
           ),
-          const Divider(height: 20, color: BlindspotColors.borderDarkHairline),
+          Divider(height: 20, color: palette.borderDarkHairline),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -203,17 +206,17 @@ class _LabPanel extends StatelessWidget {
                 label: Text(scale.name.resolve(locale)),
                 selected: selected,
                 onSelected: (_) => onSelectScale(scale.id),
-                selectedColor: BlindspotColors.accentGold,
-                backgroundColor: BlindspotColors.bgLacquer,
+                selectedColor: palette.accentGold,
+                backgroundColor: palette.bgLacquer,
                 labelStyle: TextStyle(
                   fontSize: 12.5,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  color: selected ? BlindspotColors.bgLacquer : BlindspotColors.inkOnDarkMuted,
+                  color: selected ? palette.bgLacquer : palette.inkOnDarkMuted,
                 ),
                 side: BorderSide(
                   color: selected
-                      ? BlindspotColors.accentGold
-                      : BlindspotColors.borderDarkHairline,
+                      ? palette.accentGold
+                      : palette.borderDarkHairline,
                 ),
               );
             }).toList(),
@@ -221,9 +224,9 @@ class _LabPanel extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             activeScale.systemNote.resolve(locale),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13.5,
-              color: BlindspotColors.inkOnDarkMuted,
+              color: palette.inkOnDarkMuted,
             ),
           ),
           const SizedBox(height: 16),
@@ -237,10 +240,10 @@ class _LabPanel extends StatelessWidget {
                     width: 78,
                     child: Text(
                       step.label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'monospace',
                         fontSize: 12.5,
-                        color: BlindspotColors.inkOnDark,
+                        color: palette.inkOnDark,
                       ),
                     ),
                   ),
@@ -250,18 +253,18 @@ class _LabPanel extends StatelessWidget {
                       child: LinearProgressIndicator(
                         value: fraction,
                         minHeight: 6,
-                        backgroundColor: BlindspotColors.inkOnDark.withValues(alpha: 0.1),
-                        valueColor: const AlwaysStoppedAnimation(BlindspotColors.accentGold),
+                        backgroundColor: palette.inkOnDark.withValues(alpha: 0.1),
+                        valueColor: AlwaysStoppedAnimation(palette.accentGold),
                       ),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Text(
                     '${step.ratio} · ${step.freqHz} Hz',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'monospace',
                       fontSize: 11.5,
-                      color: BlindspotColors.inkOnDarkMuted,
+                      color: palette.inkOnDarkMuted,
                     ),
                   ),
                 ],

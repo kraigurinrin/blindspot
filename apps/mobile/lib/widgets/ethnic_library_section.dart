@@ -34,14 +34,15 @@ class _EthnicLibrarySectionState extends State<EthnicLibrarySection> {
 
   @override
   Widget build(BuildContext context) {
+    final palette = BlindspotPalette.of(context);
     final width = MediaQuery.sizeOf(context).width;
     final items = _filtered;
     final visible = _expanded ? items : items.take(10).toList();
 
     return Container(
-      decoration: const BoxDecoration(
-        color: BlindspotColors.bgLinen,
-        border: Border(bottom: BorderSide(color: BlindspotColors.borderHairline)),
+      decoration: BoxDecoration(
+        color: palette.bgLinen,
+        border: Border(bottom: BorderSide(color: palette.borderHairline)),
       ),
       padding: EdgeInsets.symmetric(
         horizontal: width >= 960 ? 48 : 20,
@@ -57,11 +58,11 @@ class _EthnicLibrarySectionState extends State<EthnicLibrarySection> {
                 widget.locale == AppLocale.vi
                     ? 'THƯ VIỆN 54 DÂN TỘC & HỘ CHIẾU VĂN HÓA'
                     : '54 ETHNIC GROUPS LIBRARY & CULTURAL PASSPORT',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.3,
-                  color: BlindspotColors.accentBronze,
+                  color: palette.accentBronze,
                 ),
               ),
               const SizedBox(height: 8),
@@ -74,7 +75,7 @@ class _EthnicLibrarySectionState extends State<EthnicLibrarySection> {
                   fontSize: width >= 960 ? 36 : 26,
                   fontWeight: FontWeight.w500,
                   letterSpacing: -0.9,
-                  color: BlindspotColors.inkPrimary,
+                  color: palette.inkPrimary,
                 ),
               ),
               const SizedBox(height: 10),
@@ -82,9 +83,9 @@ class _EthnicLibrarySectionState extends State<EthnicLibrarySection> {
                 widget.locale == AppLocale.vi
                     ? 'Quan hệ Nhiều–Nhiều (Many-to-Many) · Hộ chiếu Văn hóa đã mở khóa ${_visitedRegions.length}/8 vùng miền.'
                     : 'Many-to-Many ethnomusicological catalog · Cultural Passport: ${_visitedRegions.length}/8 regions unlocked.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
-                  color: BlindspotColors.inkSecondary,
+                  color: palette.inkSecondary,
                 ),
               ),
               const SizedBox(height: 16),
@@ -92,7 +93,7 @@ class _EthnicLibrarySectionState extends State<EthnicLibrarySection> {
                 onChanged: (v) => setState(() => _query = v),
                 decoration: InputDecoration(
                   filled: true,
-                  fillColor: BlindspotColors.bgPaper,
+                  fillColor: palette.bgPaper,
                   hintText: widget.locale == AppLocale.vi
                       ? 'Tìm dân tộc hoặc nhạc cụ (Đàn tính, Khèn, Chapi, Brâu...)'
                       : 'Search ethnic group or instrument...',
@@ -108,10 +109,10 @@ class _EthnicLibrarySectionState extends State<EthnicLibrarySection> {
                   return ChoiceChip(
                     label: Text(entry.value),
                     selected: selected,
-                    selectedColor: BlindspotColors.coffee,
-                    backgroundColor: BlindspotColors.bgPaper,
+                    selectedColor: palette.coffee,
+                    backgroundColor: palette.bgPaper,
                     labelStyle: TextStyle(
-                      color: selected ? BlindspotColors.cream : BlindspotColors.inkSecondary,
+                      color: selected ? palette.cream : palette.inkSecondary,
                     ),
                     onSelected: (_) => setState(() {
                       _selectedRegion = entry.key;
@@ -126,8 +127,8 @@ class _EthnicLibrarySectionState extends State<EthnicLibrarySection> {
                   margin: const EdgeInsets.only(bottom: 10),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: BlindspotColors.bgPaper,
-                    border: Border.all(color: BlindspotColors.borderHairline),
+                    color: palette.bgPaper,
+                    border: Border.all(color: palette.borderHairline),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Column(
@@ -139,20 +140,20 @@ class _EthnicLibrarySectionState extends State<EthnicLibrarySection> {
                           Expanded(
                             child: Text(
                               '#${entry.index.toString().padLeft(2, '0')} · ${entry.name} — ${entry.primaryInstrument}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: BlindspotTheme.fontDisplay,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
-                                color: BlindspotColors.inkPrimary,
+                                color: palette.inkPrimary,
                               ),
                             ),
                           ),
                           Text(
                             regionLabelsVi[entry.regionId] ?? '',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: 'monospace',
                               fontSize: 11,
-                              color: BlindspotColors.inkMuted,
+                              color: palette.inkMuted,
                             ),
                           ),
                         ],
@@ -160,18 +161,18 @@ class _EthnicLibrarySectionState extends State<EthnicLibrarySection> {
                       const SizedBox(height: 4),
                       Text(
                         entry.notes,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
-                          color: BlindspotColors.inkSecondary,
+                          color: palette.inkSecondary,
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
                         '${entry.family} · ${entry.material} · ${entry.mood} · ${entry.context}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'monospace',
                           fontSize: 11,
-                          color: BlindspotColors.inkMuted,
+                          color: palette.inkMuted,
                         ),
                       ),
                     ],

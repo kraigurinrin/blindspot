@@ -2,6 +2,13 @@
   import { locale, setLocale } from '$lib/i18n/store';
   import { t } from '$lib/i18n/types';
   import { NAV_ITEMS } from '$lib/data/homepage';
+  import { themePreference, setThemePreference, type ThemePreference } from '$lib/theme/store';
+
+  const THEME_OPTIONS: { id: ThemePreference; labelEn: string; labelVi: string }[] = [
+    { id: 'system', labelEn: 'Auto', labelVi: 'Hệ thống' },
+    { id: 'light', labelEn: 'Light', labelVi: 'Sáng' },
+    { id: 'dark', labelEn: 'Dark', labelVi: 'Tối' }
+  ];
 
   let mobileMenuOpen = $state(false);
 
@@ -34,6 +41,24 @@
     </nav>
 
     <div class="header-actions">
+      <div
+        class="theme-switch"
+        role="group"
+        aria-label={$locale === 'vi' ? 'Chọn giao diện' : 'Theme preference'}
+      >
+        {#each THEME_OPTIONS as opt (opt.id)}
+          <button
+            type="button"
+            class="lang-btn"
+            class:active={$themePreference === opt.id}
+            aria-pressed={$themePreference === opt.id}
+            onclick={() => setThemePreference(opt.id)}
+          >
+            {$locale === 'vi' ? opt.labelVi : opt.labelEn}
+          </button>
+        {/each}
+      </div>
+
       <div class="lang-switch" role="group" aria-label={$locale === 'vi' ? 'Chọn ngôn ngữ' : 'Language switch'}>
         <button
           type="button"
@@ -92,7 +117,7 @@
     position: sticky;
     top: 0;
     z-index: 40;
-    background-color: rgba(251, 245, 231, 0.94);
+    background-color: var(--bg-header);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border-hairline);
   }
@@ -188,6 +213,16 @@
   .lang-sep {
     font-size: 0.75rem;
     color: var(--ink-muted);
+  }
+
+  .theme-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.25rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-paper);
   }
 
   .menu-toggle {

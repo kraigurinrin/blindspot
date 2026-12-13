@@ -16,4 +16,8 @@
 | **Body Font** | `'Inter'` | `'Inter'` | System sans-serif (Slint fallback) |
 | **Mono Font** | `'JetBrains Mono'` | `'monospace'` | System monospace |
 | **Card Radius** | `4px` (`--radius-md`) | `BorderRadius.circular(4)` | `border-radius: 4px` |
-| **Hairline Border** | `rgba(61, 40, 0, 0.22)` | `Color(0x383D2800)` | `#3D280038` |
+| **Hairline Border (Light)** | `rgba(61, 40, 0, 0.22)` | `Color(0x383D2800)` | `#3D280038` |
+| **Dark Primary BG** | `--bg-parchment: #14100b` | `Color(0xFF14100B)` | `#14100B` |
+| **Dark Elevated Surface** | `--bg-paper: #251d14` | `Color(0xFF251D14)` | `#251D14` |
+| **Dark Primary Ink** | `--ink-primary: #fbf5e7` | `Color(0xFFFBF5E7)` | `#FBF5E7` |
+| **Dark Accent Bronze** | `--accent-bronze: #e2a856` | `Color(0xFFE2A856)` | `#E2A856` |

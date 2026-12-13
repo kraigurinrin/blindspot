@@ -37,13 +37,14 @@ class _FeaturedInstrumentsSectionState extends State<FeaturedInstrumentsSection>
 
   @override
   Widget build(BuildContext context) {
+    final palette = BlindspotPalette.of(context);
     final width = MediaQuery.sizeOf(context).width;
     final columns = width >= 1024 ? 3 : (width >= 640 ? 2 : 1);
     final active = _activeInstrument;
 
     return Container(
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: BlindspotColors.borderHairline)),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: palette.borderHairline)),
       ),
       padding: EdgeInsets.symmetric(
         horizontal: width >= 960 ? 48 : 20,
@@ -60,11 +61,11 @@ class _FeaturedInstrumentsSectionState extends State<FeaturedInstrumentsSection>
                         ? 'Giới thiệu Nhạc cụ Dân tộc'
                         : 'Traditional Instruments Guide')
                     .toUpperCase(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.4,
-                  color: BlindspotColors.accentBronze,
+                  color: palette.accentBronze,
                 ),
               ),
               const SizedBox(height: 8),
@@ -77,7 +78,7 @@ class _FeaturedInstrumentsSectionState extends State<FeaturedInstrumentsSection>
                   fontSize: width >= 960 ? 38 : 28,
                   fontWeight: FontWeight.w500,
                   letterSpacing: -1.0,
-                  color: BlindspotColors.inkPrimary,
+                  color: palette.inkPrimary,
                 ),
               ),
               const SizedBox(height: 12),
@@ -87,27 +88,27 @@ class _FeaturedInstrumentsSectionState extends State<FeaturedInstrumentsSection>
                   widget.locale == AppLocale.vi
                       ? 'Chọn từng nhạc cụ bên dưới để đọc hồ sơ giới thiệu chi tiết gồm nguồn gốc xuất xứ, cộng đồng dân tộc, vùng phân bố và đặc trưng nghệ thuật.'
                       : 'Select any instrument below to explore its full profile—origin and provenance, ethnic communities, popular regions, and musical character.',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     height: 1.55,
-                    color: BlindspotColors.inkSecondary,
+                    color: palette.inkSecondary,
                   ),
                 ),
               ),
               const SizedBox(height: 28),
               if (widget.isLoading)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: 24),
                   child: Center(
-                    child: CircularProgressIndicator(color: BlindspotColors.accentBronze),
+                    child: CircularProgressIndicator(color: palette.accentBronze),
                   ),
                 )
               else if (widget.errorMessage != null)
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: BlindspotColors.bgPaper,
-                    border: Border.all(color: BlindspotColors.accentVermilion),
+                    color: palette.bgPaper,
+                    border: Border.all(color: palette.accentVermilion),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Row(
@@ -115,7 +116,7 @@ class _FeaturedInstrumentsSectionState extends State<FeaturedInstrumentsSection>
                       Expanded(
                         child: Text(
                           widget.errorMessage!,
-                          style: const TextStyle(color: BlindspotColors.accentVermilion),
+                          style: TextStyle(color: palette.accentVermilion),
                         ),
                       ),
                       if (widget.onRetry != null)
@@ -130,15 +131,15 @@ class _FeaturedInstrumentsSectionState extends State<FeaturedInstrumentsSection>
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: BlindspotColors.bgPaper,
-                    border: Border.all(color: BlindspotColors.borderHairline),
+                    color: palette.bgPaper,
+                    border: Border.all(color: palette.borderHairline),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     widget.locale == AppLocale.vi
                         ? 'Chưa có hiện vật nào.'
                         : 'No instruments available.',
-                    style: const TextStyle(color: BlindspotColors.inkSecondary),
+                    style: TextStyle(color: palette.inkSecondary),
                   ),
                 )
               else ...[
@@ -151,15 +152,15 @@ class _FeaturedInstrumentsSectionState extends State<FeaturedInstrumentsSection>
                     return ChoiceChip(
                       label: Text('0${entry.key + 1}  ${item.name.resolve(widget.locale)}'),
                       selected: isSelected,
-                      selectedColor: BlindspotColors.coffee,
-                      backgroundColor: BlindspotColors.bgPaper,
+                      selectedColor: palette.coffee,
+                      backgroundColor: palette.bgPaper,
                       labelStyle: TextStyle(
                         fontFamily: BlindspotTheme.fontDisplay,
                         fontWeight: FontWeight.w500,
-                        color: isSelected ? BlindspotColors.cream : BlindspotColors.inkSecondary,
+                        color: isSelected ? palette.cream : palette.inkSecondary,
                       ),
                       side: BorderSide(
-                        color: isSelected ? BlindspotColors.coffee : BlindspotColors.borderHairline,
+                        color: isSelected ? palette.coffee : palette.borderHairline,
                       ),
                       onSelected: (_) => setState(() => _selectedId = item.id),
                     );
@@ -171,8 +172,8 @@ class _FeaturedInstrumentsSectionState extends State<FeaturedInstrumentsSection>
                     width: double.infinity,
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: BlindspotColors.bgPaper,
-                      border: Border.all(color: BlindspotColors.inkPrimary, width: 1.2),
+                      color: palette.bgPaper,
+                      border: Border.all(color: palette.inkPrimary, width: 1.2),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Column(
@@ -180,32 +181,32 @@ class _FeaturedInstrumentsSectionState extends State<FeaturedInstrumentsSection>
                       children: [
                         Text(
                           '${active.catalogCode} · ${active.family.resolve(widget.locale)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'monospace',
                             fontSize: 12,
-                            color: BlindspotColors.inkMuted,
+                            color: palette.inkMuted,
                           ),
                         ),
                         const SizedBox(height: 6),
                         Text(
                           active.name.resolve(widget.locale),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: BlindspotTheme.fontDisplay,
                             fontSize: 28,
                             fontWeight: FontWeight.w500,
                             letterSpacing: -0.8,
-                            color: BlindspotColors.inkPrimary,
+                            color: palette.inkPrimary,
                           ),
                         ),
                         Text(
                           active.englishSubtitle,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: BlindspotTheme.fontDisplay,
                             fontSize: 15,
-                            color: BlindspotColors.coffee,
+                            color: palette.coffee,
                           ),
                         ),
-                        const Divider(height: 28, color: BlindspotColors.borderHairline),
+                        Divider(height: 28, color: palette.borderHairline),
                         _MetaRow(
                           label: widget.locale == AppLocale.vi
                               ? 'NGUỒN GỐC & XUẤT XỨ'
@@ -224,16 +225,16 @@ class _FeaturedInstrumentsSectionState extends State<FeaturedInstrumentsSection>
                               : 'POPULAR REGIONS / PROVINCES',
                           value: active.region.resolve(widget.locale),
                         ),
-                        const Divider(height: 28, color: BlindspotColors.borderHairline),
+                        Divider(height: 28, color: palette.borderHairline),
                         Text(
                           active.introduction.resolve(widget.locale),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             height: 1.7,
-                            color: BlindspotColors.inkSecondary,
+                            color: palette.inkSecondary,
                           ),
                         ),
-                        const Divider(height: 28, color: BlindspotColors.borderHairline),
+                        Divider(height: 28, color: palette.borderHairline),
                         FutureBuilder<Loaded3dAsset>(
                           future: Instrument3dAssetService.loadInstrumentAsset(active.id),
                           builder: (ctx, snap) {
@@ -248,10 +249,10 @@ class _FeaturedInstrumentsSectionState extends State<FeaturedInstrumentsSection>
                                 widget.locale == AppLocale.vi
                                     ? 'Chưa có mô hình 3D đóng gói cho nhạc cụ này.'
                                     : 'No bundled 3D model available for this instrument.',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontFamily: 'monospace',
                                   fontSize: 12,
-                                  color: BlindspotColors.inkMuted,
+                                  color: palette.inkMuted,
                                 ),
                               );
                             }
@@ -262,10 +263,10 @@ class _FeaturedInstrumentsSectionState extends State<FeaturedInstrumentsSection>
                               children: [
                                 Text(
                                   '3D GLB (glTF 2.0 · Draco · $kb KB) · Header: ${asset.validGlbHeader ? "OK" : "Invalid"}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontFamily: 'monospace',
                                     fontSize: 11.5,
-                                    color: BlindspotColors.accentJade,
+                                    color: palette.accentJade,
                                   ),
                                 ),
                                 const SizedBox(height: 6),
@@ -273,9 +274,9 @@ class _FeaturedInstrumentsSectionState extends State<FeaturedInstrumentsSection>
                                   widget.locale == AppLocale.vi
                                       ? 'Ghi chú: Tệp GLB nén Draco đã được đóng gói sẵn. Trình dựng lưới 3D tương tác sẽ mở ở giai đoạn 3D Explorer.'
                                       : 'Note: Draco-compressed GLB is bundled. Interactive 3D mesh rendering arrives in the 3D Explorer phase.',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12.5,
-                                    color: BlindspotColors.inkMuted,
+                                    color: palette.inkMuted,
                                   ),
                                 ),
                               ],
@@ -327,26 +328,27 @@ class _MetaRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = BlindspotPalette.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: 'monospace',
             fontSize: 11,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.8,
-            color: BlindspotColors.inkMuted,
+            color: palette.inkMuted,
           ),
         ),
         const SizedBox(height: 3),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             height: 1.5,
-            color: BlindspotColors.inkPrimary,
+            color: palette.inkPrimary,
           ),
         ),
       ],

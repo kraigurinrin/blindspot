@@ -88,9 +88,24 @@ export component BlindspotHomeWindow inherits Window {
     min-width: 820px;
     min-height: 600px;
     default-font-family: "Inter";
-    background: #FBF5E7;
+    background: root.c-bg-parchment;
 
-    in property <string> current-lang: "vi";
+    in property <string> current-lang: "en";
+    in property <string> theme-mode: "system";
+    in property <bool> is-dark: false;
+
+    out property <color> c-bg-parchment: root.is-dark ? #14100B : #FBF5E7;
+    out property <color> c-bg-linen: root.is-dark ? #1D1710 : #F3EBD8;
+    out property <color> c-bg-paper: root.is-dark ? #251D14 : #FFFDF8;
+    out property <color> c-bg-lacquer: root.is-dark ? #0E0B08 : #3D2800;
+    out property <color> c-bg-lacquer-elevated: root.is-dark ? #2E2318 : #604106;
+    out property <color> c-ink-primary: root.is-dark ? #FBF5E7 : #000000;
+    out property <color> c-ink-secondary: root.is-dark ? #E2D5BE : #3D2800;
+    out property <color> c-ink-muted: root.is-dark ? #B5A38B : #604106;
+    out property <color> c-ink-on-dark: #FBF5E7;
+    out property <color> c-accent-bronze: root.is-dark ? #E2A856 : #3D2800;
+    out property <color> c-border-hairline: root.is-dark ? #FBF5E729 : #3D280038;
+    out property <color> c-border-strong: root.is-dark ? #FBF5E7B8 : #000000;
     in property <string> hero-eyebrow: "";
     in property <string> hero-title: "";
     in property <string> hero-subtitle: "";
@@ -132,6 +147,7 @@ export component BlindspotHomeWindow inherits Window {
     in property <string> active-sound-ethnic-summary: "";
 
     callback toggle-language(string);
+    callback set-theme-mode(string);
     callback retry-load();
     callback select-instrument(string);
     callback select-scale(string);
@@ -146,9 +162,9 @@ export component BlindspotHomeWindow inherits Window {
         // 1. Canonical Museum Header Bar
         Rectangle {
             height: 68px;
-            background: #FBF5E7;
+            background: root.c-bg-parchment;
             border-width: 1px;
-            border-color: #3D280038;
+            border-color: root.c-border-hairline;
 
             HorizontalBox {
                 padding-left: 28px;
@@ -164,7 +180,7 @@ export component BlindspotHomeWindow inherits Window {
                         height: 30px;
                         border-radius: 15px;
                         border-width: 1.5px;
-                        border-color: #3D2800;
+                        border-color: root.c-ink-secondary;
                         background: #3D2800;
                     }
 
@@ -175,14 +191,14 @@ export component BlindspotHomeWindow inherits Window {
                             font-size: 17px;
                             font-weight: 700;
                             letter-spacing: 1.4px;
-                            color: #000000;
+                            color: root.c-ink-primary;
                         }
                         Text {
                             text: root.current-lang == "vi"
                                 ? "Bảo tàng Nhạc cụ Dân tộc"
                                 : "Vietnamese Instrument Museum";
                             font-size: 11px;
-                            color: #3D2800;
+                            color: root.c-ink-secondary;
                         }
                     }
                 }
@@ -218,6 +234,28 @@ export component BlindspotHomeWindow inherits Window {
                     alignment: end;
 
                     Button {
+                        text: root.current-lang == "vi" ? "Hệ thống" : "Auto";
+                        primary: root.theme-mode == "system";
+                        clicked => { root.set-theme-mode("system"); }
+                    }
+                    Button {
+                        text: root.current-lang == "vi" ? "Sáng" : "Light";
+                        primary: root.theme-mode == "light";
+                        clicked => { root.set-theme-mode("light"); }
+                    }
+                    Button {
+                        text: root.current-lang == "vi" ? "Tối" : "Dark";
+                        primary: root.theme-mode == "dark";
+                        clicked => { root.set-theme-mode("dark"); }
+                    }
+
+                    Rectangle {
+                        width: 1px;
+                        height: 20px;
+                        background: root.c-border-hairline;
+                    }
+
+                    Button {
                         text: "VI";
                         primary: root.current-lang == "vi";
                         clicked => { root.toggle-language("vi"); }
@@ -239,9 +277,9 @@ export component BlindspotHomeWindow inherits Window {
 
                 // 2. Hero Section
                 Rectangle {
-                    background: #FBF5E7;
+                    background: root.c-bg-parchment;
                     border-width: 1px;
-                    border-color: #3D280038;
+                    border-color: root.c-border-hairline;
 
                     HorizontalBox {
                         padding: 36px;
@@ -257,7 +295,7 @@ export component BlindspotHomeWindow inherits Window {
                                 font-size: 11px;
                                 font-weight: 700;
                                 letter-spacing: 1.4px;
-                                color: #3D2800;
+                                color: root.c-ink-secondary;
                             }
 
                             Text {
@@ -265,14 +303,14 @@ export component BlindspotHomeWindow inherits Window {
                                 font-family: "Space Grotesk";
                                 font-size: 34px;
                                 font-weight: 600;
-                                color: #000000;
+                                color: root.c-ink-primary;
                                 wrap: word-wrap;
                             }
 
                             Text {
                                 text: root.hero-subtitle;
                                 font-size: 15px;
-                                color: #3D2800;
+                                color: root.c-ink-secondary;
                                 wrap: word-wrap;
                             }
 
@@ -295,7 +333,7 @@ export component BlindspotHomeWindow inherits Window {
                             Text {
                                 text: root.hero-placard-note;
                                 font-size: 11.5px;
-                                color: #604106;
+                                color: root.c-ink-muted;
                             }
                         }
 
@@ -303,9 +341,9 @@ export component BlindspotHomeWindow inherits Window {
                         Rectangle {
                             horizontal-stretch: 0.8;
                             min-width: 240px;
-                            background: #FFFDF8;
+                            background: root.c-bg-paper;
                             border-width: 1px;
-                            border-color: #3D280038;
+                            border-color: root.c-border-hairline;
                             border-radius: 4px;
 
                             VerticalBox {
@@ -345,7 +383,7 @@ export component BlindspotHomeWindow inherits Window {
                                         ? "Đồ họa minh họa · Trống đồng & Bồi âm Đàn Bầu"
                                         : "Illustrative Emblem · Bronze Drum & Monochord Harmonics";
                                     font-size: 11px;
-                                    color: #604106;
+                                    color: root.c-ink-muted;
                                     horizontal-alignment: center;
                                     wrap: word-wrap;
                                 }
@@ -356,9 +394,9 @@ export component BlindspotHomeWindow inherits Window {
 
                 // 3. Featured Instruments Section
                 Rectangle {
-                    background: #FBF5E7;
+                    background: root.c-bg-parchment;
                     border-width: 1px;
-                    border-color: #3D280038;
+                    border-color: root.c-border-hairline;
 
                     VerticalBox {
                         padding: 36px;
@@ -369,7 +407,7 @@ export component BlindspotHomeWindow inherits Window {
                             font-size: 11px;
                             font-weight: 700;
                             letter-spacing: 1.4px;
-                            color: #3D2800;
+                            color: root.c-ink-secondary;
                         }
 
                         Text {
@@ -379,30 +417,30 @@ export component BlindspotHomeWindow inherits Window {
                             font-family: "Space Grotesk";
                             font-size: 28px;
                             font-weight: 600;
-                            color: #000000;
+                            color: root.c-ink-primary;
                         }
 
                         if root.is-loading : Rectangle {
-                            background: #F3EBD8;
+                            background: root.c-bg-linen;
                             border-radius: 4px;
                             HorizontalBox {
                                 padding: 16px;
                                 Text {
                                     text: root.current-lang == "vi" ? "Đang tải dữ liệu..." : "Loading instruments...";
-                                    color: #000000;
+                                    color: root.c-ink-primary;
                                 }
                             }
                         }
 
                         if root.error-message != "" : Rectangle {
-                            background: #FFFDF8;
+                            background: root.c-bg-paper;
                             border-width: 1px;
-                            border-color: #604106;
+                            border-color: root.c-ink-muted;
                             border-radius: 4px;
                             HorizontalBox {
                                 padding: 16px;
                                 alignment: space-between;
-                                Text { text: root.error-message; color: #604106; wrap: word-wrap; }
+                                Text { text: root.error-message; color: root.c-ink-muted; wrap: word-wrap; }
                                 Button {
                                     text: root.current-lang == "vi" ? "Thử lại" : "Retry";
                                     clicked => { root.retry-load(); }
@@ -411,15 +449,15 @@ export component BlindspotHomeWindow inherits Window {
                         }
 
                         if !root.is-loading && root.error-message == "" && root.instruments.length == 0 : Rectangle {
-                            background: #FFFDF8;
+                            background: root.c-bg-paper;
                             border-width: 1px;
-                            border-color: #3D280038;
+                            border-color: root.c-border-hairline;
                             border-radius: 4px;
                             HorizontalBox {
                                 padding: 16px;
                                 Text {
                                     text: root.current-lang == "vi" ? "Chưa có hiện vật nào." : "No instruments available.";
-                                    color: #3D2800;
+                                    color: root.c-ink-secondary;
                                 }
                             }
                         }
@@ -440,33 +478,33 @@ export component BlindspotHomeWindow inherits Window {
 
                                 HorizontalBox {
                                     alignment: space-between;
-                                    Text { text: item.catalog_code; font-size: 11px; color: #604106; }
-                                    Text { text: item.category_label; font-size: 11px; font-weight: 600; color: #604106; }
+                                    Text { text: item.catalog_code; font-size: 11px; color: root.c-ink-muted; }
+                                    Text { text: item.category_label; font-size: 11px; font-weight: 600; color: root.c-ink-muted; }
                                 }
 
                                 Text {
                                     text: item.name + " — " + item.english_subtitle;
                                     font-size: 20px;
                                     font-weight: 600;
-                                    color: #000000;
+                                    color: root.c-ink-primary;
                                     wrap: word-wrap;
                                 }
 
-                                Text { text: item.region; font-size: 12px; font-weight: 600; color: #3D2800; }
-                                Text { text: item.description; font-size: 13.5px; color: #3D2800; wrap: word-wrap; }
+                                Text { text: item.region; font-size: 12px; font-weight: 600; color: root.c-ink-secondary; }
+                                Text { text: item.description; font-size: 13.5px; color: root.c-ink-secondary; wrap: word-wrap; }
 
                                 HorizontalBox {
                                     alignment: space-between;
-                                    Text { text: item.acoustic_highlight; font-size: 11.5px; color: #000000; }
-                                    Text { text: item.provenance_label; font-size: 11px; color: #604106; }
+                                    Text { text: item.acoustic_highlight; font-size: 11.5px; color: root.c-ink-primary; }
+                                    Text { text: item.provenance_label; font-size: 11px; color: root.c-ink-muted; }
                                 }
                             }
                         }
 
                         if root.selected-instrument-intro != "" : Rectangle {
-                            background: #FFFDF8;
+                            background: root.c-bg-paper;
                             border-width: 1.5px;
-                            border-color: #000000;
+                            border-color: root.c-border-strong;
                             border-radius: 4px;
                             VerticalBox {
                                 padding: 20px;
@@ -476,31 +514,31 @@ export component BlindspotHomeWindow inherits Window {
                                     font-family: "Space Grotesk";
                                     font-size: 22px;
                                     font-weight: 600;
-                                    color: #000000;
+                                    color: root.c-ink-primary;
                                     wrap: word-wrap;
                                 }
                                 Text {
                                     text: (root.current-lang == "vi" ? "Nguồn gốc & Xuất xứ: " : "Origin & Provenance: ") + root.selected-instrument-origin;
                                     font-size: 12.5px;
-                                    color: #3D2800;
+                                    color: root.c-ink-secondary;
                                     wrap: word-wrap;
                                 }
                                 Text {
                                     text: (root.current-lang == "vi" ? "Dân tộc: " : "Ethnic Group: ") + root.selected-instrument-ethnic;
                                     font-size: 12.5px;
-                                    color: #604106;
+                                    color: root.c-ink-muted;
                                     wrap: word-wrap;
                                 }
                                 Text {
                                     text: (root.current-lang == "vi" ? "Vùng / Tỉnh phổ biến: " : "Popular Regions / Provinces: ") + root.selected-instrument-region;
                                     font-size: 12.5px;
-                                    color: #3D2800;
+                                    color: root.c-ink-secondary;
                                     wrap: word-wrap;
                                 }
                                 Text {
                                     text: root.selected-instrument-intro;
                                     font-size: 13.5px;
-                                    color: #000000;
+                                    color: root.c-ink-primary;
                                     wrap: word-wrap;
                                 }
                             }
@@ -510,9 +548,9 @@ export component BlindspotHomeWindow inherits Window {
 
                 // 3b. 54 Ethnic Groups Library & Smart Region Filter
                 Rectangle {
-                    background: #F3EBD8;
+                    background: root.c-bg-linen;
                     border-width: 1px;
-                    border-color: #3D280038;
+                    border-color: root.c-border-hairline;
 
                     VerticalBox {
                         padding: 36px;
@@ -525,7 +563,7 @@ export component BlindspotHomeWindow inherits Window {
                             font-size: 11px;
                             font-weight: 700;
                             letter-spacing: 1.4px;
-                            color: #3D2800;
+                            color: root.c-ink-secondary;
                         }
 
                         Text {
@@ -535,7 +573,7 @@ export component BlindspotHomeWindow inherits Window {
                             font-family: "Space Grotesk";
                             font-size: 28px;
                             font-weight: 600;
-                            color: #000000;
+                            color: root.c-ink-primary;
                             wrap: word-wrap;
                         }
 
@@ -554,9 +592,9 @@ export component BlindspotHomeWindow inherits Window {
                         }
 
                         for eth in root.ethnic-groups : Rectangle {
-                            background: #FFFDF8;
+                            background: root.c-bg-paper;
                             border-width: 1px;
-                            border-color: #3D280038;
+                            border-color: root.c-border-hairline;
                             border-radius: 4px;
 
                             VerticalBox {
@@ -565,11 +603,11 @@ export component BlindspotHomeWindow inherits Window {
 
                                 HorizontalBox {
                                     alignment: space-between;
-                                    Text { text: eth.index_label + " · " + eth.name + " — " + eth.primary_instrument; font-size: 14.5px; font-weight: 600; color: #000000; wrap: word-wrap; }
-                                    Text { text: eth.region_label; font-size: 11px; font-weight: 600; color: #604106; }
+                                    Text { text: eth.index_label + " · " + eth.name + " — " + eth.primary_instrument; font-size: 14.5px; font-weight: 600; color: root.c-ink-primary; wrap: word-wrap; }
+                                    Text { text: eth.region_label; font-size: 11px; font-weight: 600; color: root.c-ink-muted; }
                                 }
-                                Text { text: eth.notes; font-size: 12.5px; color: #3D2800; wrap: word-wrap; }
-                                Text { text: eth.facets; font-size: 11px; color: #604106; }
+                                Text { text: eth.notes; font-size: 12.5px; color: root.c-ink-secondary; wrap: word-wrap; }
+                                Text { text: eth.facets; font-size: 11px; color: root.c-ink-muted; }
                             }
                         }
                     }
@@ -577,9 +615,9 @@ export component BlindspotHomeWindow inherits Window {
 
                 // 3.5 Wooden Sound Map (63 Provinces, 8 Cultural Regions)
                 Rectangle {
-                    background: #EFE7D6;
+                    background: root.c-bg-linen;
                     border-width: 1px;
-                    border-color: #3D280022;
+                    border-color: root.c-border-hairline;
 
                     VerticalBox {
                         padding: 28px;
@@ -587,7 +625,7 @@ export component BlindspotHomeWindow inherits Window {
 
                         Text {
                             text: root.current-lang == "vi" ? "Bản đồ Âm thanh Việt Nam" : "Vietnam Wooden Sound Map";
-                            color: #2E2318;
+                            color: root.c-ink-primary;
                             font-size: 22px;
                             font-weight: 700;
                         }
@@ -596,7 +634,7 @@ export component BlindspotHomeWindow inherits Window {
                             text: root.current-lang == "vi"
                                 ? "Khám phá 63 tỉnh thành và 8 vùng văn hóa âm thanh bản địa trên bản đồ ghép gỗ ngoại tuyến."
                                 : "Explore all 63 provinces and 8 indigenous soundscape regions on the offline wooden mosaic map.";
-                            color: #5C4738;
+                            color: root.c-ink-secondary;
                             font-size: 13px;
                             wrap: word-wrap;
                         }
@@ -606,9 +644,9 @@ export component BlindspotHomeWindow inherits Window {
                             for reg in root.sound-regions : Rectangle {
                                 height: 32px;
                                 border-radius: 16px;
-                                background: root.selected-sound-region-id == reg.id ? #8B5A2B : #FBF5E7;
+                                background: root.selected-sound-region-id == reg.id ? root.c-accent-bronze : root.c-bg-parchment;
                                 border-width: 1px;
-                                border-color: root.selected-sound-region-id == reg.id ? #8B5A2B : #3D280038;
+                                border-color: root.selected-sound-region-id == reg.id ? root.c-accent-bronze : root.c-border-hairline;
                                 TouchArea {
                                     clicked => {
                                         root.select-sound-region(reg.id);
@@ -619,7 +657,7 @@ export component BlindspotHomeWindow inherits Window {
                                     padding-right: 12px;
                                     Text {
                                         text: reg.name;
-                                        color: root.selected-sound-region-id == reg.id ? #FBF5E7 : #2E2318;
+                                        color: root.selected-sound-region-id == reg.id ? root.c-bg-parchment : root.c-ink-primary;
                                         font-size: 12px;
                                         font-weight: 600;
                                         vertical-alignment: center;
@@ -636,9 +674,9 @@ export component BlindspotHomeWindow inherits Window {
                                 width: 340px;
                                 height: 340px;
                                 border-radius: 14px;
-                                background: #FBF5E7;
+                                background: root.c-bg-parchment;
                                 border-width: 1px;
-                                border-color: #3D280038;
+                                border-color: root.c-border-hairline;
 
                                 for prov in root.sound-provinces : Rectangle {
                                     x: (prov.cx / 600) * 316px + 12px - 6px;
@@ -663,9 +701,9 @@ export component BlindspotHomeWindow inherits Window {
                             // Right: Selected Region Details
                             Rectangle {
                                 border-radius: 14px;
-                                background: #FBF5E7;
+                                background: root.c-bg-parchment;
                                 border-width: 1px;
-                                border-color: #3D280038;
+                                border-color: root.c-border-hairline;
 
                                 VerticalBox {
                                     padding: 20px;
@@ -673,28 +711,28 @@ export component BlindspotHomeWindow inherits Window {
 
                                     Text {
                                         text: root.active-sound-region-name;
-                                        color: #2E2318;
+                                        color: root.c-ink-primary;
                                         font-size: 20px;
                                         font-weight: 700;
                                     }
 
                                     Text {
                                         text: (root.current-lang == "vi" ? "Tỉnh thành: " : "Provinces: ") + root.active-sound-provinces;
-                                        color: #5C4738;
+                                        color: root.c-ink-secondary;
                                         font-size: 13px;
                                         wrap: word-wrap;
                                     }
 
                                     Text {
                                         text: (root.current-lang == "vi" ? "Không gian âm thanh: " : "Soundscape: ") + root.active-sound-soundscape;
-                                        color: #2E2318;
+                                        color: root.c-ink-primary;
                                         font-size: 13px;
                                         wrap: word-wrap;
                                     }
 
                                     Text {
                                         text: (root.current-lang == "vi" ? "Nhạc cụ tiêu biểu: " : "Representative instrument: ") + root.active-sound-instrument;
-                                        color: #8B5A2B;
+                                        color: root.c-accent-bronze;
                                         font-size: 13px;
                                         font-weight: 600;
                                         wrap: word-wrap;
@@ -702,7 +740,7 @@ export component BlindspotHomeWindow inherits Window {
 
                                     Text {
                                         text: (root.current-lang == "vi" ? "Cộng đồng dân tộc: " : "Ethnic communities: ") + root.active-sound-ethnic-summary;
-                                        color: #5C4738;
+                                        color: root.c-ink-secondary;
                                         font-size: 12px;
                                         wrap: word-wrap;
                                     }
@@ -714,9 +752,9 @@ export component BlindspotHomeWindow inherits Window {
 
                 // 4. Explore by Family & Region (Linen Surface)
                 Rectangle {
-                    background: #F3EBD8;
+                    background: root.c-bg-linen;
                     border-width: 1px;
-                    border-color: #3D280038;
+                    border-color: root.c-border-hairline;
 
                     VerticalBox {
                         padding: 36px;
@@ -727,7 +765,7 @@ export component BlindspotHomeWindow inherits Window {
                             font-size: 11px;
                             font-weight: 700;
                             letter-spacing: 1.4px;
-                            color: #3D2800;
+                            color: root.c-ink-secondary;
                         }
 
                         Text {
@@ -737,7 +775,7 @@ export component BlindspotHomeWindow inherits Window {
                             font-family: "Space Grotesk";
                             font-size: 28px;
                             font-weight: 600;
-                            color: #000000;
+                            color: root.c-ink-primary;
                         }
 
                         Text {
@@ -747,13 +785,13 @@ export component BlindspotHomeWindow inherits Window {
                             font-size: 12px;
                             font-weight: 700;
                             letter-spacing: 1px;
-                            color: #3D2800;
+                            color: root.c-ink-secondary;
                         }
 
                         for fam in root.families : Rectangle {
-                            background: #FFFDF8;
+                            background: root.c-bg-paper;
                             border-width: 1px;
-                            border-color: #3D280038;
+                            border-color: root.c-border-hairline;
                             border-radius: 4px;
 
                             VerticalBox {
@@ -761,11 +799,11 @@ export component BlindspotHomeWindow inherits Window {
                                 spacing: 6px;
                                 HorizontalBox {
                                     alignment: space-between;
-                                    Text { text: fam.title; font-size: 18px; font-weight: 600; color: #000000; }
-                                    Text { text: "H–S " + fam.hornbostel; font-size: 11px; color: #604106; }
+                                    Text { text: fam.title; font-size: 18px; font-weight: 600; color: root.c-ink-primary; }
+                                    Text { text: "H–S " + fam.hornbostel; font-size: 11px; color: root.c-ink-muted; }
                                 }
-                                Text { text: fam.subtitle; font-size: 12px; color: #604106; }
-                                Text { text: fam.examples; font-size: 13.5px; color: #3D2800; wrap: word-wrap; }
+                                Text { text: fam.subtitle; font-size: 12px; color: root.c-ink-muted; }
+                                Text { text: fam.examples; font-size: 13.5px; color: root.c-ink-secondary; wrap: word-wrap; }
                             }
                         }
 
@@ -776,21 +814,21 @@ export component BlindspotHomeWindow inherits Window {
                             font-size: 12px;
                             font-weight: 700;
                             letter-spacing: 1px;
-                            color: #3D2800;
+                            color: root.c-ink-secondary;
                         }
 
                         for reg in root.regions : Rectangle {
-                            background: #FFFDF8;
+                            background: root.c-bg-paper;
                             border-width: 1px;
-                            border-color: #3D280038;
+                            border-color: root.c-border-hairline;
                             border-radius: 4px;
 
                             VerticalBox {
                                 padding: 16px;
                                 spacing: 6px;
-                                Text { text: reg.tradition; font-size: 11.5px; font-weight: 600; color: #3D2800; }
-                                Text { text: reg.title; font-size: 18px; font-weight: 600; color: #000000; }
-                                Text { text: reg.summary; font-size: 13.5px; color: #3D2800; wrap: word-wrap; }
+                                Text { text: reg.tradition; font-size: 11.5px; font-weight: 600; color: root.c-ink-secondary; }
+                                Text { text: reg.title; font-size: 18px; font-weight: 600; color: root.c-ink-primary; }
+                                Text { text: reg.summary; font-size: 13.5px; color: root.c-ink-secondary; wrap: word-wrap; }
                             }
                         }
                     }
@@ -879,9 +917,9 @@ export component BlindspotHomeWindow inherits Window {
 
                 // 6. AI Instrument Recognition Preview
                 Rectangle {
-                    background: #FBF5E7;
+                    background: root.c-bg-parchment;
                     border-width: 1px;
-                    border-color: #3D280038;
+                    border-color: root.c-border-hairline;
 
                     VerticalBox {
                         padding: 36px;
@@ -892,7 +930,7 @@ export component BlindspotHomeWindow inherits Window {
                             font-size: 11px;
                             font-weight: 700;
                             letter-spacing: 1.4px;
-                            color: #3D2800;
+                            color: root.c-ink-secondary;
                         }
 
                         Text {
@@ -902,14 +940,14 @@ export component BlindspotHomeWindow inherits Window {
                             font-family: "Space Grotesk";
                             font-size: 28px;
                             font-weight: 600;
-                            color: #000000;
+                            color: root.c-ink-primary;
                             wrap: word-wrap;
                         }
 
                         Rectangle {
-                            background: #FFFDF8;
+                            background: root.c-bg-paper;
                             border-width: 1px;
-                            border-color: #3D280038;
+                            border-color: root.c-border-hairline;
                             border-radius: 4px;
 
                             VerticalBox {
@@ -918,24 +956,24 @@ export component BlindspotHomeWindow inherits Window {
 
                                 HorizontalBox {
                                     alignment: space-between;
-                                    Text { text: "AI-AUDIO · SINGLE INSTRUMENT"; font-size: 11px; color: #604106; }
+                                    Text { text: "AI-AUDIO · SINGLE INSTRUMENT"; font-size: 11px; color: root.c-ink-muted; }
                                     Text {
                                         text: root.current-lang == "vi"
                                             ? "Lộ trình · Chưa kích hoạt"
                                             : "Roadmap Preview · Inactive";
                                         font-size: 11px;
                                         font-weight: 600;
-                                        color: #604106;
+                                        color: root.c-ink-muted;
                                     }
                                 }
 
                                 for st in root.ai-steps : HorizontalBox {
                                     spacing: 12px;
-                                    Text { width: 28px; text: st.number; font-size: 13px; font-weight: 700; color: #3D2800; }
+                                    Text { width: 28px; text: st.number; font-size: 13px; font-weight: 700; color: root.c-ink-secondary; }
                                     VerticalLayout {
                                         spacing: 2px;
-                                        Text { text: st.title; font-size: 14.5px; font-weight: 600; color: #000000; }
-                                        Text { text: st.body; font-size: 13px; color: #3D2800; wrap: word-wrap; }
+                                        Text { text: st.title; font-size: 14.5px; font-weight: 600; color: root.c-ink-primary; }
+                                        Text { text: st.body; font-size: 13px; color: root.c-ink-secondary; wrap: word-wrap; }
                                     }
                                 }
                             }
@@ -945,9 +983,9 @@ export component BlindspotHomeWindow inherits Window {
 
                 // 7. Cultural Heritage & Preservation Mission (Linen Surface)
                 Rectangle {
-                    background: #F3EBD8;
+                    background: root.c-bg-linen;
                     border-width: 1px;
-                    border-color: #3D280038;
+                    border-color: root.c-border-hairline;
 
                     VerticalBox {
                         padding: 36px;
@@ -958,7 +996,7 @@ export component BlindspotHomeWindow inherits Window {
                             font-size: 11px;
                             font-weight: 700;
                             letter-spacing: 1.4px;
-                            color: #3D2800;
+                            color: root.c-ink-secondary;
                         }
 
                         Text {
@@ -968,22 +1006,22 @@ export component BlindspotHomeWindow inherits Window {
                             font-family: "Space Grotesk";
                             font-size: 28px;
                             font-weight: 600;
-                            color: #000000;
+                            color: root.c-ink-primary;
                             wrap: word-wrap;
                         }
 
                         for pil in root.heritage-pillars : Rectangle {
-                            background: #FFFDF8;
+                            background: root.c-bg-paper;
                             border-width: 1px;
-                            border-color: #3D280038;
+                            border-color: root.c-border-hairline;
                             border-radius: 4px;
 
                             VerticalBox {
                                 padding: 18px;
                                 spacing: 6px;
-                                Text { text: pil.numeral; font-size: 16px; font-weight: 700; color: #3D2800; }
-                                Text { text: pil.title; font-size: 18px; font-weight: 600; color: #000000; }
-                                Text { text: pil.body; font-size: 13.5px; color: #3D2800; wrap: word-wrap; }
+                                Text { text: pil.numeral; font-size: 16px; font-weight: 700; color: root.c-ink-secondary; }
+                                Text { text: pil.title; font-size: 18px; font-weight: 600; color: root.c-ink-primary; }
+                                Text { text: pil.body; font-size: 13.5px; color: root.c-ink-secondary; wrap: word-wrap; }
                             }
                         }
                     }
