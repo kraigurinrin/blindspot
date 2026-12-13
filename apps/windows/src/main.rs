@@ -1,3 +1,5 @@
+mod assets;
+
 use std::rc::Rc;
 
 use blindspot_core::Language;
@@ -91,7 +93,10 @@ fn apply_selected_instrument(window: &BlindspotHomeWindow, lang: Language, id: &
         window.set_selected_instrument_origin(SharedString::from(item.origin.resolve(lang)));
         window.set_selected_instrument_ethnic(SharedString::from(item.ethnic_group.resolve(lang)));
         window.set_selected_instrument_region(SharedString::from(item.region.resolve(lang)));
-        window.set_selected_instrument_intro(SharedString::from(item.introduction.resolve(lang)));
+        let asset_status =
+            assets::inspect_instrument_3d_asset(item.id.as_str(), lang == Language::Vi);
+        let full_intro = format!("{}\n\n{}", item.introduction.resolve(lang), asset_status);
+        window.set_selected_instrument_intro(SharedString::from(full_intro));
     }
 }
 

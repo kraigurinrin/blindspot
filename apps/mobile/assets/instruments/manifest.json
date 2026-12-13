@@ -1,0 +1,285 @@
+{
+  "version": 1,
+  "count": 31,
+  "instruments": [
+    {
+      "id": "chieng-tha",
+      "model_path": "instruments/chieng-tha/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/chieng-tha/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 253132,
+      "sha256": "27cd194eb656a7b5f457ae66356dcd4123f8a936dc1a720e46e3ac90d23de6a2"
+    },
+    {
+      "id": "cong-chieng",
+      "model_path": "instruments/cong-chieng/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/cong-chieng/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 315896,
+      "sha256": "cc02110a9cc0d0456a725eaccc17ed6cd6a5d473754107dc25659ca3e5b6808b"
+    },
+    {
+      "id": "dan-bau",
+      "model_path": "instruments/dan-bau/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/dan-bau/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 312432,
+      "sha256": "48db37b8b15b2020e8bccbb1263b6c4235a9efb0356ba21bb2e065c359d7cd42"
+    },
+    {
+      "id": "dan-bro",
+      "model_path": "instruments/dan-bro/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/dan-bro/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 262464,
+      "sha256": "3c096d4f1c00c75de0a4e57092c35c53d46942104b6a1e7b2171bf5df8f77f11"
+    },
+    {
+      "id": "dan-chapi",
+      "model_path": "instruments/dan-chapi/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/dan-chapi/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 268572,
+      "sha256": "3d75361f8af9d76020643c3788a3797dd4350f9b6af05d5e8db59e10fc229633"
+    },
+    {
+      "id": "dan-da",
+      "model_path": "instruments/dan-da/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/dan-da/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 296820,
+      "sha256": "b2cd3f2373fbdcfb613412e982fef5afd79d25261997bd33b8390d84343bc861"
+    },
+    {
+      "id": "dan-goong-cla",
+      "model_path": "instruments/dan-goong-cla/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/dan-goong-cla/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 335200,
+      "sha256": "7239074b45047f786f3db87ae64a37b551d158698f4be9a7119148b4ef95f17f"
+    },
+    {
+      "id": "dan-ho-to",
+      "model_path": "instruments/dan-ho-to/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/dan-ho-to/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 175924,
+      "sha256": "30512719bb5f007a05c99c38e2cfcfef00a9970f169620f3684931ecf57a61c9"
+    },
+    {
+      "id": "dan-klong-put",
+      "model_path": "instruments/dan-klong-put/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/dan-klong-put/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 211384,
+      "sha256": "9ab8cc82d326bff80e313d7c66288f76ed05e4d0e71424df527d9fc583928798"
+    },
+    {
+      "id": "dan-nhi",
+      "model_path": "instruments/dan-nhi/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/dan-nhi/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 235908,
+      "sha256": "541d9c7309c056d800890a03695a9f6ae1034b83621e68cab3a129465c43ed5b"
+    },
+    {
+      "id": "dan-ro-niet",
+      "model_path": "instruments/dan-ro-niet/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/dan-ro-niet/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 240456,
+      "sha256": "539a924fd1749eba59e50b636307fe01c8273f081e78018da3e0475eec90611c"
+    },
+    {
+      "id": "dan-ta-lu",
+      "model_path": "instruments/dan-ta-lu/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/dan-ta-lu/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 270148,
+      "sha256": "2fe3c7347d992599b1ef697bde165ceee8178f7260f4e3113e458727978a3caf"
+    },
+    {
+      "id": "dan-tinh",
+      "model_path": "instruments/dan-tinh/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/dan-tinh/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 336016,
+      "sha256": "c74b447e4809ab98ad9cb1360bbc596041a2acc43743e8845566239e3fe1f7b8"
+    },
+    {
+      "id": "dan-tranh",
+      "model_path": "instruments/dan-tranh/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/dan-tranh/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 255056,
+      "sha256": "50a000a1d91b6f1ffe3c8d2f12f34da264e9cca5b83ee8b02df9481d7719e8ce"
+    },
+    {
+      "id": "dan-trung",
+      "model_path": "instruments/dan-trung/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/dan-trung/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 320264,
+      "sha256": "18708fdc93c83fce67fc1a0cabc726d7b8b84c4f4a53a4c791d51477da1cf07e"
+    },
+    {
+      "id": "dan-ty-ba",
+      "model_path": "instruments/dan-ty-ba/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/dan-ty-ba/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 176588,
+      "sha256": "90df8eba6d4d98bc9694f5755798ec34ab5eca3337ca7b35d1ab7392f2927941"
+    },
+    {
+      "id": "ding-nam",
+      "model_path": "instruments/ding-nam/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/ding-nam/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 203728,
+      "sha256": "671bb523ad83ce43b494ea0a34493892eb17e2c974a37df383aa1cacc2a813f8"
+    },
+    {
+      "id": "ding-tut",
+      "model_path": "instruments/ding-tut/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/ding-tut/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 208036,
+      "sha256": "91fb80a01fdc91950dfe7855b910a09c0acbf5358f7721844f5d86d077673993"
+    },
+    {
+      "id": "duong-tho",
+      "model_path": "instruments/duong-tho/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/duong-tho/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 164344,
+      "sha256": "ba8e0cee8f2b7de91804166a5dc484e098999274c0fe905e3338ee49c87b9f7a"
+    },
+    {
+      "id": "ken-la",
+      "model_path": "instruments/ken-la/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/ken-la/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 280112,
+      "sha256": "47e31fccb88e88e4071a63736295550e5b7058095ea9100d61e3c7faacd8593e"
+    },
+    {
+      "id": "ken-pi-le",
+      "model_path": "instruments/ken-pi-le/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/ken-pi-le/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 195088,
+      "sha256": "514bdc1832c912ed3cb719c2270059f977d3e8c0680ef037c11354a9140659f7"
+    },
+    {
+      "id": "khen-be",
+      "model_path": "instruments/khen-be/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/khen-be/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 226952,
+      "sha256": "6ebc74cf83006e56c2d5dd8de0a140325cedb3f4838b5f44ec68d75e94429807"
+    },
+    {
+      "id": "khen-mong",
+      "model_path": "instruments/khen-mong/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/khen-mong/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 238152,
+      "sha256": "68da340405d728bc65979c89fd7f8e008f6b950610bd9105f266e5c22ba95ec7"
+    },
+    {
+      "id": "sao-cuc-ke",
+      "model_path": "instruments/sao-cuc-ke/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/sao-cuc-ke/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 194896,
+      "sha256": "d46ff159d9f496d24857907d52e5140012e12d948e6215035a920f0c0a018896"
+    },
+    {
+      "id": "sao-truc",
+      "model_path": "instruments/sao-truc/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/sao-truc/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 214816,
+      "sha256": "1b1c314ef823ac9c8a566a5c83dd292a9b7905630f824477e563e604132731e1"
+    },
+    {
+      "id": "tang-bu",
+      "model_path": "instruments/tang-bu/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/tang-bu/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 266724,
+      "sha256": "fa9f18c65a99a887292087386ac178218da4911ceebbfac89bf78f1ffaec058f"
+    },
+    {
+      "id": "trong-dong-lo-lo",
+      "model_path": "instruments/trong-dong-lo-lo/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/trong-dong-lo-lo/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 264052,
+      "sha256": "0d19c6696fa057d0780d8b6d95efdaa9d56af869c85a31344f83813976c8119f"
+    },
+    {
+      "id": "trong-ghi-nang",
+      "model_path": "instruments/trong-ghi-nang/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/trong-ghi-nang/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 307996,
+      "sha256": "aca3d9146e932c0e8056dee647edf347ff3f25535df5778803fea7f45968deda"
+    },
+    {
+      "id": "trong-tang-sanh",
+      "model_path": "instruments/trong-tang-sanh/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/trong-tang-sanh/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 257880,
+      "sha256": "90b43e7335180a2054c765e233b3ba55c59fb3b953ab22fe8f085f87c15d15ed"
+    },
+    {
+      "id": "trong-thanh-la",
+      "model_path": "instruments/trong-thanh-la/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/trong-thanh-la/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 346016,
+      "sha256": "3b881bb387657cadfd4f8e53ba36400a9a1a4aee8b1bf1f6330bb6ea5408b6d5"
+    },
+    {
+      "id": "tu-va",
+      "model_path": "instruments/tu-va/model.glb",
+      "format": "glb",
+      "compression": "draco",
+      "attribution_path": "instruments/tu-va/VISUAL_ATTRIBUTION.md",
+      "size_bytes": 142336,
+      "sha256": "e49ed82c6e69cbc0b934fc04771f246a5d71c9cabbd2083c6d6542f4a47de01e"
+    }
+  ]
+}

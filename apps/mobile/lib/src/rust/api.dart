@@ -7,7 +7,7 @@ import 'frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `map_instrument`, `map_text`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// Returns application metadata from the shared Rust core.
 Future<FfiAppInfo> getAppInfo() => RustLib.instance.api.crateApiGetAppInfo();
@@ -23,6 +23,10 @@ Future<List<FfiInstrument>> getInstruments() =>
 /// Returns canonical bilingual homepage content from the shared Rust core.
 Future<FfiHomepageData> getHomepageData() =>
     RustLib.instance.api.crateApiGetHomepageData();
+
+/// Returns all 31 canonical 3D instrument asset references from Rust Core.
+Future<List<FfiModelAssetRef>> get3DAssets() =>
+    RustLib.instance.api.crateApiGet3DAssets();
 
 /// Looks up a single instrument by stable ID.
 Future<FfiInstrument> getInstrumentById({required String id}) =>
@@ -328,6 +332,50 @@ class FfiLocalizedText {
           runtimeType == other.runtimeType &&
           vi == other.vi &&
           en == other.en;
+}
+
+/// 3D model asset reference DTO exposed to Flutter.
+class FfiModelAssetRef {
+  final String id;
+  final String modelPath;
+  final String format;
+  final String compression;
+  final String attributionPath;
+  final BigInt sizeBytes;
+  final String sha256;
+
+  const FfiModelAssetRef({
+    required this.id,
+    required this.modelPath,
+    required this.format,
+    required this.compression,
+    required this.attributionPath,
+    required this.sizeBytes,
+    required this.sha256,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      modelPath.hashCode ^
+      format.hashCode ^
+      compression.hashCode ^
+      attributionPath.hashCode ^
+      sizeBytes.hashCode ^
+      sha256.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is FfiModelAssetRef &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          modelPath == other.modelPath &&
+          format == other.format &&
+          compression == other.compression &&
+          attributionPath == other.attributionPath &&
+          sizeBytes == other.sizeBytes &&
+          sha256 == other.sha256;
 }
 
 /// Cultural region DTO exposed to Flutter.

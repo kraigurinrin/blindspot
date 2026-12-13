@@ -1,7 +1,7 @@
 use blindspot_core::{AppInfo, Language};
 use blindspot_instruments::{
-    homepage::canonical_homepage_data, Instrument, InstrumentCategory, InstrumentRepository,
-    ProvenanceStatus, SampleInstrumentRepository,
+    assets::list_3d_assets, homepage::canonical_homepage_data, Instrument, InstrumentCategory,
+    InstrumentRepository, ProvenanceStatus, SampleInstrumentRepository,
 };
 
 /// Bilingual string DTO exposed across the Flutter–Rust Bridge.
@@ -223,6 +223,35 @@ pub fn get_homepage_data() -> FfiHomepageData {
             })
             .collect(),
     }
+}
+
+/// 3D model asset reference DTO exposed to Flutter.
+#[derive(Debug, Clone)]
+pub struct FfiModelAssetRef {
+    pub id: String,
+    pub model_path: String,
+    pub format: String,
+    pub compression: String,
+    pub attribution_path: String,
+    pub size_bytes: u64,
+    pub sha256: String,
+}
+
+/// Returns all 31 canonical 3D instrument asset references from Rust Core.
+pub fn get_3d_assets() -> Result<Vec<FfiModelAssetRef>, String> {
+    let assets = list_3d_assets().map_err(|e| e.to_string())?;
+    Ok(assets
+        .into_iter()
+        .map(|a| FfiModelAssetRef {
+            id: a.id,
+            model_path: a.model_path,
+            format: a.format,
+            compression: a.compression,
+            attribution_path: a.attribution_path,
+            size_bytes: a.size_bytes,
+            sha256: a.sha256,
+        })
+        .collect())
 }
 
 /// Looks up a single instrument by stable ID.

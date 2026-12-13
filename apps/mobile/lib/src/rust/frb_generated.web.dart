@@ -54,6 +54,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FfiLocalizedText dco_decode_ffi_localized_text(dynamic raw);
 
   @protected
+  FfiModelAssetRef dco_decode_ffi_model_asset_ref(dynamic raw);
+
+  @protected
   FfiRegionSummary dco_decode_ffi_region_summary(dynamic raw);
 
   @protected
@@ -78,6 +81,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<FfiLanguageOption> dco_decode_list_ffi_language_option(dynamic raw);
 
   @protected
+  List<FfiModelAssetRef> dco_decode_list_ffi_model_asset_ref(dynamic raw);
+
+  @protected
   List<FfiRegionSummary> dco_decode_list_ffi_region_summary(dynamic raw);
 
   @protected
@@ -88,6 +94,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  BigInt dco_decode_u_64(dynamic raw);
 
   @protected
   int dco_decode_u_8(dynamic raw);
@@ -132,6 +141,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FfiLocalizedText sse_decode_ffi_localized_text(SseDeserializer deserializer);
 
   @protected
+  FfiModelAssetRef sse_decode_ffi_model_asset_ref(SseDeserializer deserializer);
+
+  @protected
   FfiRegionSummary sse_decode_ffi_region_summary(SseDeserializer deserializer);
 
   @protected
@@ -161,6 +173,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       SseDeserializer deserializer);
 
   @protected
+  List<FfiModelAssetRef> sse_decode_list_ffi_model_asset_ref(
+      SseDeserializer deserializer);
+
+  @protected
   List<FfiRegionSummary> sse_decode_list_ffi_region_summary(
       SseDeserializer deserializer);
 
@@ -174,6 +190,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  BigInt sse_decode_u_64(SseDeserializer deserializer);
 
   @protected
   int sse_decode_u_8(SseDeserializer deserializer);
@@ -228,6 +247,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       FfiLocalizedText self, SseSerializer serializer);
 
   @protected
+  void sse_encode_ffi_model_asset_ref(
+      FfiModelAssetRef self, SseSerializer serializer);
+
+  @protected
   void sse_encode_ffi_region_summary(
       FfiRegionSummary self, SseSerializer serializer);
 
@@ -260,6 +283,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       List<FfiLanguageOption> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_ffi_model_asset_ref(
+      List<FfiModelAssetRef> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_ffi_region_summary(
       List<FfiRegionSummary> self, SseSerializer serializer);
 
@@ -274,6 +301,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_prim_u_8_strict(
       Uint8List self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_u_64(BigInt self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_8(int self, SseSerializer serializer);

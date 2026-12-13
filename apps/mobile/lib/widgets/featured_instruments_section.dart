@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../l10n/homepage_data.dart';
+import '../services/asset_3d_service.dart';
 import '../theme/blindspot_theme.dart';
 import 'instrument_placard_card.dart';
 
@@ -231,6 +232,55 @@ class _FeaturedInstrumentsSectionState extends State<FeaturedInstrumentsSection>
                             height: 1.7,
                             color: BlindspotColors.inkSecondary,
                           ),
+                        ),
+                        const Divider(height: 28, color: BlindspotColors.borderHairline),
+                        FutureBuilder<Loaded3dAsset>(
+                          future: Instrument3dAssetService.loadInstrumentAsset(active.id),
+                          builder: (ctx, snap) {
+                            if (snap.connectionState == ConnectionState.waiting) {
+                              return const Text(
+                                'Loading 3D asset metadata...',
+                                style: TextStyle(fontFamily: 'monospace', fontSize: 12),
+                              );
+                            }
+                            if (snap.hasError || !snap.hasData) {
+                              return Text(
+                                widget.locale == AppLocale.vi
+                                    ? 'Chưa có mô hình 3D đóng gói cho nhạc cụ này.'
+                                    : 'No bundled 3D model available for this instrument.',
+                                style: const TextStyle(
+                                  fontFamily: 'monospace',
+                                  fontSize: 12,
+                                  color: BlindspotColors.inkMuted,
+                                ),
+                              );
+                            }
+                            final asset = snap.data!;
+                            final kb = (asset.sizeBytes / 1024).toStringAsFixed(1);
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '3D GLB (glTF 2.0 · Draco · $kb KB) · Header: ${asset.validGlbHeader ? "OK" : "Invalid"}',
+                                  style: const TextStyle(
+                                    fontFamily: 'monospace',
+                                    fontSize: 11.5,
+                                    color: BlindspotColors.accentJade,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  widget.locale == AppLocale.vi
+                                      ? 'Ghi chú: Tệp GLB nén Draco đã được đóng gói sẵn. Trình dựng lưới 3D tương tác sẽ mở ở giai đoạn 3D Explorer.'
+                                      : 'Note: Draco-compressed GLB is bundled. Interactive 3D mesh rendering arrives in the 3D Explorer phase.',
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    color: BlindspotColors.inkMuted,
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
                         ),
                       ],
                     ),

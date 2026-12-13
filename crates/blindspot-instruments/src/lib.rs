@@ -1,5 +1,6 @@
 //! Shared instrument domain models, provenance, validation, and curated repository.
 
+pub mod assets;
 pub mod ethnic_54;
 pub mod homepage;
 
