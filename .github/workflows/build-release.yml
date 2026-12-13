@@ -28,6 +28,49 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  detect-changes:
+    name: Detect Changed Platforms
+    runs-on: ubuntu-latest
+    outputs:
+      rust: ${{ github.event_name == 'workflow_dispatch' && 'true' || steps.filter.outputs.rust }}
+      mobile: ${{ github.event_name == 'workflow_dispatch' && 'true' || steps.filter.outputs.mobile }}
+      windows: ${{ github.event_name == 'workflow_dispatch' && 'true' || steps.filter.outputs.windows }}
+      web: ${{ github.event_name == 'workflow_dispatch' && 'true' || steps.filter.outputs.web }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        if: github.event_name != 'workflow_dispatch'
+        with:
+          filters: |
+            rust:
+              - 'crates/**'
+              - 'apps/windows/**'
+              - 'Cargo.toml'
+              - 'Cargo.lock'
+              - 'rust-toolchain*'
+              - '.github/workflows/build-release.yml'
+            mobile:
+              - 'apps/mobile/**'
+              - 'crates/**'
+              - 'Cargo.toml'
+              - 'Cargo.lock'
+              - 'rust-toolchain*'
+              - '.github/workflows/build-release.yml'
+              - '.github/scripts/upload-package.sh'
+            windows:
+              - 'apps/windows/**'
+              - 'crates/**'
+              - 'Cargo.toml'
+              - 'Cargo.lock'
+              - 'rust-toolchain*'
+              - '.github/workflows/build-release.yml'
+              - '.github/scripts/upload-package.sh'
+            web:
+              - 'apps/web/**'
+              - '.github/workflows/build-release.yml'
+              - '.github/scripts/upload-package.sh'
+
   resolve-config:
     name: Resolve Distribution Config
     runs-on: ubuntu-latest
@@ -74,6 +117,8 @@ jobs:
 
   rust-core:
     name: Shared Rust Core
+    needs: [detect-changes]
+    if: needs.detect-changes.outputs.rust == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -94,7 +139,8 @@ jobs:
 
   build-web:
     name: Build Web (SvelteKit)
-    needs: [resolve-config]
+    needs: [resolve-config, detect-changes]
+    if: needs.detect-changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     outputs:
       package_name: ${{ steps.pkg.outputs.package_name }}
@@ -153,7 +199,8 @@ jobs:
 
   build-android:
     name: Build Android (Flutter + Rust)
-    needs: [resolve-config]
+    needs: [resolve-config, detect-changes]
+    if: needs.detect-changes.outputs.mobile == 'true'
     runs-on: ubuntu-latest
     outputs:
       package_name: ${{ steps.pkg.outputs.package_name }}
@@ -230,7 +277,8 @@ jobs:
 
   build-ios:
     name: Build iOS Unsigned (Flutter + Rust)
-    needs: [resolve-config]
+    needs: [resolve-config, detect-changes]
+    if: needs.detect-changes.outputs.mobile == 'true'
     runs-on: macos-latest
     outputs:
       package_name: ${{ steps.pkg.outputs.package_name }}
@@ -291,7 +339,8 @@ jobs:
 
   build-windows:
     name: Build Windows (Rust + Slint)
-    needs: [resolve-config]
+    needs: [resolve-config, detect-changes]
+    if: needs.detect-changes.outputs.windows == 'true'
     runs-on: windows-latest
     outputs:
       package_name: ${{ steps.pkg.outputs.package_name }}
@@ -344,7 +393,7 @@ jobs:
 
   distribute:
     name: Release Summary
-    needs: [resolve-config, rust-core, build-web, build-android, build-ios, build-windows]
+    needs: [resolve-config, detect-changes, rust-core, build-web, build-android, build-ios, build-windows]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -381,14 +430,18 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Enforce all builds and distribution succeeded
+      - name: Enforce all triggered builds and distribution succeeded
         run: |
-          if [ "${{ needs.resolve-config.result }}" != "success" ] || \
-             [ "${{ needs.rust-core.result }}" != "success" ] || \
-             [ "${{ needs.build-web.result }}" != "success" ] || \
-             [ "${{ needs.build-android.result }}" != "success" ] || \
-             [ "${{ needs.build-ios.result }}" != "success" ] || \
-             [ "${{ needs.build-windows.result }}" != "success" ]; then
-            echo "ERROR: One or more required build or distribution steps failed."
-            exit 1
-          fi
+          for res in \
+            "${{ needs.resolve-config.result }}" \
+            "${{ needs.detect-changes.result }}" \
+            "${{ needs.rust-core.result }}" \
+            "${{ needs.build-web.result }}" \
+            "${{ needs.build-android.result }}" \
+            "${{ needs.build-ios.result }}" \
+            "${{ needs.build-windows.result }}"; do
+            if [ "$res" != "success" ] && [ "$res" != "skipped" ]; then
+              echo "ERROR: One or more triggered build or distribution steps failed (status: $res)."
+              exit 1
+            fi
+          done
