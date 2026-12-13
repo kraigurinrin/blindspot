@@ -1,0 +1,13 @@
+[package]
+name = "blindspot-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+blindspot-core = { path = "../blindspot-core" }
+blindspot-instruments = { path = "../blindspot-instruments" }
+flutter_rust_bridge = { workspace = true }

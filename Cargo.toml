@@ -1,0 +1,20 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/blindspot-core",
+  "crates/blindspot-instruments",
+  "crates/blindspot-ffi",
+  "apps/windows",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["Blindspot Contributors"]
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"
+flutter_rust_bridge = "=2.11.1"
+slint = "1.9"

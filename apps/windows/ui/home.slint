@@ -1,0 +1,275 @@
+import { Button, ScrollView, VerticalBox, HorizontalBox } from "std-widgets.slint";
+
+export struct InstrumentCardData {
+    id: string,
+    catalog_code: string,
+    name: string,
+    english_subtitle: string,
+    category_label: string,
+    region: string,
+    description: string,
+    acoustic_highlight: string,
+}
+
+export component BlindspotHomeWindow inherits Window {
+    title: "Blindspot — Vietnamese Traditional Instrument Museum";
+    preferred-width: 1180px;
+    preferred-height: 820px;
+    min-width: 760px;
+    min-height: 560px;
+    background: #F6F2EA;
+
+    in property <string> current-lang: "vi";
+    in property <string> app-tagline: "";
+    in property <bool> is-loading: false;
+    in property <string> error-message: "";
+    in property <[InstrumentCardData]> instruments: [];
+    in property <string> selected-instrument-id: "";
+
+    callback toggle-language(string);
+    callback retry-load();
+    callback select-instrument(string);
+
+    VerticalBox {
+        padding: 0px;
+        spacing: 0px;
+
+        // Top Museum Header Bar
+        Rectangle {
+            height: 68px;
+            background: #F6F2EA;
+            border-width: 1px;
+            border-color: #1C19171F;
+
+            HorizontalBox {
+                padding-left: 28px;
+                padding-right: 28px;
+                alignment: space-between;
+
+                HorizontalBox {
+                    spacing: 12px;
+                    alignment: start;
+
+                    Rectangle {
+                        width: 28px;
+                        height: 28px;
+                        border-radius: 14px;
+                        border-width: 1.5px;
+                        border-color: #9E6B2B;
+                        background: #171412;
+                    }
+
+                    VerticalLayout {
+                        alignment: center;
+                        Text {
+                            text: "BLINDSPOT";
+                            font-size: 17px;
+                            font-weight: 700;
+                            letter-spacing: 1.4px;
+                            color: #1C1917;
+                        }
+                        Text {
+                            text: root.current-lang == "vi"
+                                ? "Bảo tàng Nhạc cụ Dân tộc · Windows"
+                                : "Vietnamese Instrument Museum · Windows";
+                            font-size: 11px;
+                            color: #575049;
+                        }
+                    }
+                }
+
+                HorizontalBox {
+                    spacing: 8px;
+                    alignment: end;
+
+                    Button {
+                        text: "VI";
+                        primary: root.current-lang == "vi";
+                        clicked => { root.toggle-language("vi"); }
+                    }
+                    Button {
+                        text: "EN";
+                        primary: root.current-lang == "en";
+                        clicked => { root.toggle-language("en"); }
+                    }
+                }
+            }
+        }
+
+        // Scrollable Homepage Body
+        ScrollView {
+            VerticalBox {
+                padding: 32px;
+                spacing: 28px;
+
+                // Hero Band
+                Rectangle {
+                    background: #FCF9F3;
+                    border-width: 1px;
+                    border-color: #1C19171F;
+                    border-radius: 4px;
+
+                    VerticalBox {
+                        padding: 28px;
+                        spacing: 12px;
+
+                        Text {
+                            text: root.current-lang == "vi"
+                                ? "BẢO TÀNG SỐ & PHÒNG THÍ NGHIỆM ÂM HỌC"
+                                : "DIGITAL MUSEUM & ACOUSTIC LABORATORY";
+                            font-size: 11px;
+                            font-weight: 700;
+                            letter-spacing: 1.4px;
+                            color: #9E6B2B;
+                        }
+
+                        Text {
+                            text: root.current-lang == "vi"
+                                ? "Lắng nghe thanh âm nghìn năm của nhạc cụ dân tộc Việt Nam."
+                                : "Preserve and explore the living acoustics of Vietnamese traditional instruments.";
+                            font-size: 30px;
+                            font-weight: 600;
+                            color: #1C1917;
+                            wrap: word-wrap;
+                        }
+
+                        Text {
+                            text: root.app-tagline;
+                            font-size: 14px;
+                            color: #575049;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+
+                // Loading / Error States
+                if root.is-loading : Rectangle {
+                    background: #EDE6D8;
+                    border-radius: 4px;
+                    HorizontalBox {
+                        padding: 16px;
+                        Text {
+                            text: root.current-lang == "vi" ? "Đang tải dữ liệu..." : "Loading instruments...";
+                            color: #1C1917;
+                        }
+                    }
+                }
+
+                if root.error-message != "" : Rectangle {
+                    background: #FCF9F3;
+                    border-width: 1px;
+                    border-color: #9E3B2B;
+                    border-radius: 4px;
+                    HorizontalBox {
+                        padding: 16px;
+                        alignment: space-between;
+                        Text {
+                            text: root.error-message;
+                            color: #9E3B2B;
+                            wrap: word-wrap;
+                        }
+                        Button {
+                            text: root.current-lang == "vi" ? "Thử lại" : "Retry";
+                            clicked => { root.retry-load(); }
+                        }
+                    }
+                }
+
+                // Featured Instruments Section
+                Text {
+                    text: root.current-lang == "vi"
+                        ? "HIỆN VẬT TIÊU BIỂU (DỮ LIỆU MẪU RUST CORE)"
+                        : "FEATURED INSTRUMENTS (RUST CORE SAMPLE DATA)";
+                    font-size: 12px;
+                    font-weight: 700;
+                    letter-spacing: 1.2px;
+                    color: #9E6B2B;
+                }
+
+                for item in root.instruments : Rectangle {
+                    background: root.selected-instrument-id == item.id ? #EDE6D8 : #FCF9F3;
+                    border-width: 1px;
+                    border-color: root.selected-instrument-id == item.id ? #9E6B2B : #1C19171F;
+                    border-radius: 4px;
+
+                    TouchArea {
+                        clicked => { root.select-instrument(item.id); }
+                    }
+
+                    VerticalBox {
+                        padding: 18px;
+                        spacing: 8px;
+
+                        HorizontalBox {
+                            alignment: space-between;
+                            Text {
+                                text: item.catalog_code;
+                                font-size: 11px;
+                                color: #7A7167;
+                            }
+                            Text {
+                                text: item.category_label;
+                                font-size: 11px;
+                                font-weight: 600;
+                                color: #2E5A4B;
+                            }
+                        }
+
+                        Text {
+                            text: item.name + " — " + item.english_subtitle;
+                            font-size: 20px;
+                            font-weight: 600;
+                            color: #1C1917;
+                            wrap: word-wrap;
+                        }
+
+                        Text {
+                            text: item.region;
+                            font-size: 12px;
+                            font-weight: 600;
+                            color: #9E6B2B;
+                        }
+
+                        Text {
+                            text: item.description;
+                            font-size: 13.5px;
+                            color: #575049;
+                            wrap: word-wrap;
+                        }
+
+                        Text {
+                            text: item.acoustic_highlight;
+                            font-size: 11.5px;
+                            color: #1C1917;
+                        }
+                    }
+                }
+
+                // Footer Lacquer Band
+                Rectangle {
+                    background: #171412;
+                    border-radius: 4px;
+                    VerticalBox {
+                        padding: 20px;
+                        spacing: 6px;
+                        Text {
+                            text: "BLINDSPOT · RUST + SLINT NATIVE DESKTOP";
+                            font-size: 12px;
+                            font-weight: 700;
+                            letter-spacing: 1.2px;
+                            color: #C89B54;
+                        }
+                        Text {
+                            text: root.current-lang == "vi"
+                                ? "Giai đoạn 1: Trang chủ Windows sử dụng lõi blindspot-core & blindspot-instruments."
+                                : "Phase 1: Native Windows homepage powered by shared blindspot-core & blindspot-instruments.";
+                            font-size: 12.5px;
+                            color: #B8AEA2;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,9 @@
+[package]
+name = "blindspot-instruments"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+blindspot-core = { path = "../blindspot-core" }
+serde = { workspace = true }

@@ -1,0 +1,124 @@
+/* Design tokens aligned with Design.md (Sơn mài & Parchment Museum System) */
+:root {
+  /* Surfaces */
+  --bg-parchment: #f6f2ea;
+  --bg-linen: #ede6d8;
+  --bg-paper: #fcf9f3;
+  --bg-lacquer: #171412;
+  --bg-lacquer-elevated: #231e1b;
+
+  /* Ink */
+  --ink-primary: #1c1917;
+  --ink-secondary: #575049;
+  --ink-muted: #7a7167;
+  --ink-on-dark: #f5efe6;
+  --ink-on-dark-muted: #b8aea2;
+
+  /* Heritage Accents */
+  --accent-bronze: #9e6b2b;
+  --accent-bronze-hover: #82561f;
+  --accent-gold: #c89b54;
+  --accent-jade: #2e5a4b;
+  --accent-vermilion: #9e3b2b;
+
+  /* Hairlines & Elevation */
+  --border-hairline: rgba(28, 25, 23, 0.12);
+  --border-strong: rgba(28, 25, 23, 0.24);
+  --border-dark-hairline: rgba(245, 239, 230, 0.14);
+  --shadow-placard: 0 12px 32px -16px rgba(23, 20, 18, 0.14);
+
+  /* Typography */
+  --font-serif: 'Cormorant Garamond', 'Noto Serif', Georgia, serif;
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Layout & Spacing */
+  --container-max: 1240px;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --section-py: clamp(4rem, 7.5vw, 6.5rem);
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-parchment);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-bronze);
+  outline-offset: 3px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-bronze);
+}
+
+.serif-heading {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
