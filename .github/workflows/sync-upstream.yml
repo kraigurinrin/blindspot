@@ -1,0 +1,23 @@
+name: Sync Upstream
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fast-forward main from ntthanng/blindspot
+        run: |
+          git remote add upstream https://github.com/ntthanng/blindspot.git
+          git fetch upstream main
+          git merge --ff-only upstream/main
+          git push origin main
