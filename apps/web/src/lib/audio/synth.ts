@@ -320,7 +320,7 @@ export function playInstrumentPhrase(
     {
       modernBeat: options?.modernBeat,
       bpm: options?.bpm,
-      maxDurationMs: options?.maxDurationMs ?? (layer === 'solo' ? 7500 : undefined),
+      maxDurationMs: options?.maxDurationMs ?? (layer === 'solo' ? 20000 : undefined),
       onEnded: options?.onEnded
     }
   );

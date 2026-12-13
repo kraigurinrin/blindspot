@@ -63,7 +63,7 @@
 
   function previewEthnicSound(regionId: RegionId, linked?: SynthInstrumentKey) {
     const key = linked ?? REGION_META[regionId].synthKey;
-    playInstrumentPhrase(key, { layer: 'one-shot' });
+    playInstrumentPhrase(key, { layer: 'solo', maxDurationMs: 16000 });
     recordRegionVisit(regionId);
     recordInstrumentInteraction(key);
   }
