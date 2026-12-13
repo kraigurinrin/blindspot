@@ -6,7 +6,7 @@ This document describes how Blindspot builds and distributes packages for **Web*
 
 ## 1. Trigger & Distribution Behavior
 
-| Trigger / Selection | Filebin.net | GitHub Artifacts |
+| Trigger / Selection | Public Upload (`Filebin → Sendit.sh`) | GitHub Artifacts |
 |---|---|---|
 | **Push to `main`** | **Yes (default)** | No (skipped) |
 | **Manual (`filebin`, default)** | **Yes** | No (skipped) |
@@ -14,7 +14,7 @@ This document describes how Blindspot builds and distributes packages for **Web*
 | **Manual (`both`)** | **Yes** | **Yes** (14-day retention) |
 | **Pull request to `main`** | No (never published publicly) | No (build & test validation only) |
 
-> **No Silent Fallback:** If Filebin.net fails (for example, HTTP `507 Insufficient Storage`), the workflow fails visibly and does **not** silently fall back to GitHub Artifacts.
+> **No Silent Artifact Fallback:** If both Filebin.net and Sendit.sh fail, the workflow fails visibly and does **not** silently fall back to GitHub Artifacts.
 
 ---
 
@@ -40,11 +40,14 @@ This document describes how Blindspot builds and distributes packages for **Web*
 
 ---
 
-## 4. Downloading Packages & Filebin HTTP 507 Recovery
+## 4. Downloading Packages & Automatic Fallback (Filebin.net → Sendit.sh)
 
-- **From Filebin.net:** Open the workflow run's **Summary** tab and click the direct `https://filebin.net/blindspot-<run_id>/<filename>` links. Filebin.net is **temporary storage** — download packages promptly.
-- **HTTP 507 (Insufficient Storage):** Filebin.net enforces server-side storage quotas. The workflow retries transient `5xx`/connection errors up to 3 times; if `507` persists, rerun the workflow manually with `upload_method=artifacts` or `upload_method=both`.
-- **From GitHub Artifacts:** When `artifacts` or `both` is selected, download `blindspot-web`, `blindspot-android`, `blindspot-ios`, or `blindspot-windows` from the **Artifacts** section at the bottom of the workflow run.
+1. **Primary (Filebin.net):** Packages are uploaded to `https://filebin.net/blindspot-<run_id>/<filename>`.
+2. **Automatic Fallback (Sendit.sh):** If Filebin.net returns **HTTP 507 (Insufficient Storage)** or a `4xx` error (immediate fallback, no wasted retries), or fails after 3 attempts on transient `5xx`/connection errors, `.github/scripts/upload-package.sh` automatically uploads the package to `https://sendit.sh` via `curl -T`.
+3. **Retrieving Links:** Open the workflow run's **Summary** tab. The **Platform Matrix** table lists the actual `Upload Provider` (`filebin` or `sendit`), `Download URL`, and any `Filebin Notes` for each platform independently.
+4. **Temporary Storage:** Both Filebin.net and Sendit.sh are temporary external file-sharing services with no guaranteed retention or availability—download packages promptly.
+5. **If Both Providers Fail:** The job fails with both provider errors. Rerun the workflow manually with `upload_method=artifacts` or `upload_method=both`.
+6. **From GitHub Artifacts:** When `artifacts` or `both` is selected, download `blindspot-web`, `blindspot-android`, `blindspot-ios`, or `blindspot-windows` from the **Artifacts** section at the bottom of the workflow run.
 
 ---
 
