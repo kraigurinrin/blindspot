@@ -3,7 +3,20 @@
 // with pitch-calibrated Web Audio AudioBufferSourceNode sampling and clean fallback.
 
 import { base } from '$app/paths';
+import { readable } from 'svelte/store';
 import type { SynthInstrumentKey } from '$lib/data/platform';
+import {
+  sampleCoordinator,
+  type SamplePlaybackHandle,
+  type SamplePlaybackState
+} from './sampleCoordinator';
+
+export { sampleCoordinator };
+
+export const activeSamplePlayback = readable<SamplePlaybackState>(
+  sampleCoordinator.getState(),
+  (set) => sampleCoordinator.subscribe(set)
+);
 
 function withBase(url: string): string {
   if (!url.startsWith('/') || !base) return url;
@@ -12,8 +25,6 @@ function withBase(url: string): string {
 
 let sharedCtx: AudioContext | null = null;
 let sharedAnalyser: AnalyserNode | null = null;
-let activeHtmlAudio: HTMLAudioElement | null = null;
-let activeBeatTimer: ReturnType<typeof setInterval> | null = null;
 
 // Calibrated base frequencies (Hz) of each real recorded one-shot.wav sample
 const SAMPLE_BASE_HZ: Record<SynthInstrumentKey, number> = {
@@ -54,19 +65,7 @@ export function getAudioAnalyser(): AnalyserNode | null {
 }
 
 export function stopActiveAudio(): void {
-  if (activeHtmlAudio) {
-    try {
-      activeHtmlAudio.pause();
-      activeHtmlAudio.currentTime = 0;
-    } catch {
-      // ignore
-    }
-    activeHtmlAudio = null;
-  }
-  if (activeBeatTimer) {
-    clearInterval(activeBeatTimer);
-    activeBeatTimer = null;
-  }
+  sampleCoordinator.stop();
 }
 
 export async function ensureSampleLoaded(
@@ -130,7 +129,7 @@ export function triggerInstrumentNote(
   freqHz: number,
   startTime = ctx.currentTime,
   options?: { bendSemitones?: number; duration?: number; gain?: number }
-): void {
+): SamplePlaybackHandle {
   const bend = options?.bendSemitones ?? 0;
   const vol = options?.gain ?? 0.72;
   const sample = decodedOneShots.get(instrument);
@@ -160,7 +159,17 @@ export function triggerInstrumentNote(
     connectDestination(ctx, g);
     src.start(startTime);
     src.stop(startTime + dur + 0.03);
-    return;
+    return {
+      stop: () => {
+        try {
+          src.stop();
+          src.disconnect();
+          g.disconnect();
+        } catch {
+          // Ignore already stopped/disconnected Web Audio nodes.
+        }
+      }
+    };
   }
 
   // Trigger background decode for subsequent hits and play immediate fallback
@@ -186,6 +195,17 @@ export function triggerInstrumentNote(
   connectDestination(ctx, g);
   osc.start(startTime);
   osc.stop(startTime + dur + 0.04);
+  return {
+    stop: () => {
+      try {
+        osc.stop();
+        osc.disconnect();
+        g.disconnect();
+      } catch {
+        // Ignore already stopped/disconnected Web Audio nodes.
+      }
+    }
+  };
 }
 
 export function triggerDrumHit(
@@ -235,16 +255,66 @@ export function triggerDrumHit(
  */
 export async function playAssetOrSynth(
   assetUrl: string,
-  fallback: () => void,
-  options?: { modernBeat?: boolean; bpm?: number; maxDurationMs?: number; onEnded?: () => void }
-): Promise<'asset' | 'synth'> {
+  fallback: () => SamplePlaybackHandle | void,
+  options?: {
+    sampleId?: string;
+    modernBeat?: boolean;
+    bpm?: number;
+    maxDurationMs?: number;
+    onEnded?: () => void;
+  }
+): Promise<'asset' | 'synth' | 'cancelled'> {
   if (typeof window === 'undefined') return 'synth';
-  stopActiveAudio();
+  const session = sampleCoordinator.beginSession(options?.sampleId ?? assetUrl, options?.onEnded);
+
+  let beatTimer: ReturnType<typeof setInterval> | null = null;
+  let maxTimer: ReturnType<typeof setTimeout> | null = null;
+  let audio: HTMLAudioElement | null = null;
+
+  const cleanupAsset = () => {
+    if (beatTimer) {
+      clearInterval(beatTimer);
+      beatTimer = null;
+    }
+    if (maxTimer) {
+      clearTimeout(maxTimer);
+      maxTimer = null;
+    }
+    if (audio) {
+      audio.onended = null;
+      audio.onerror = null;
+      try {
+        audio.pause();
+        audio.currentTime = 0;
+      } catch {
+        // ignore
+      }
+      audio = null;
+    }
+  };
+
+  session.attachHandle({ stop: cleanupAsset });
 
   try {
-    const audio = new Audio(withBase(assetUrl));
+    audio = new Audio(withBase(assetUrl));
     audio.volume = options?.modernBeat ? 0.85 : 0.95;
-    activeHtmlAudio = audio;
+
+    audio.onended = () => {
+      session.complete();
+    };
+    audio.onerror = () => {
+      session.fail();
+    };
+
+    await audio.play();
+
+    // If another sample preempted us while audio.play() was awaiting, abort cleanly.
+    if (!session.isCurrent()) {
+      cleanupAsset();
+      return 'cancelled';
+    }
+
+    session.markPlaying();
 
     if (options?.modernBeat) {
       const ctx = getAudioContext();
@@ -252,7 +322,11 @@ export async function playAssetOrSynth(
         const bpm = options.bpm ?? 90;
         const stepMs = (60 / bpm / 2) * 1000;
         let step = 0;
-        activeBeatTimer = setInterval(() => {
+        beatTimer = setInterval(() => {
+          if (!session.isCurrent()) {
+            cleanupAsset();
+            return;
+          }
           const now = ctx.currentTime + 0.01;
           if (step % 4 === 0 || step % 8 === 3) triggerDrumHit(ctx, 'kick', now, 0.28);
           if (step % 4 === 2) triggerDrumHit(ctx, 'snare', now, 0.2);
@@ -262,30 +336,25 @@ export async function playAssetOrSynth(
       }
     }
 
-    audio.onended = () => {
-      if (activeBeatTimer) {
-        clearInterval(activeBeatTimer);
-        activeBeatTimer = null;
-      }
-      if (activeHtmlAudio === audio) activeHtmlAudio = null;
-      options?.onEnded?.();
-    };
-
-    await audio.play();
-
     if (options?.maxDurationMs) {
-      setTimeout(() => {
-        if (activeHtmlAudio === audio) {
-          stopActiveAudio();
-          options?.onEnded?.();
-        }
+      maxTimer = setTimeout(() => {
+        session.complete();
       }, options.maxDurationMs);
     }
 
     return 'asset';
   } catch {
-    stopActiveAudio();
-    fallback();
+    cleanupAsset();
+    if (!session.isCurrent()) {
+      return 'cancelled';
+    }
+    const fallbackHandle = fallback();
+    if (fallbackHandle && session.isCurrent()) {
+      session.attachHandle(fallbackHandle);
+      session.markPlaying();
+    } else if (!fallbackHandle) {
+      session.fail();
+    }
     return 'synth';
   }
 }
@@ -294,6 +363,7 @@ export async function playAssetOrSynth(
 export function playInstrumentPhrase(
   instrument: SynthInstrumentKey,
   options?: {
+    sampleId?: string;
     modernBeat?: boolean;
     bpm?: number;
     layer?: 'one-shot' | 'technique' | 'solo';
@@ -315,9 +385,10 @@ export function playInstrumentPhrase(
     () => {
       const ctx = getAudioContext();
       if (!ctx) return;
-      triggerInstrumentNote(ctx, instrument, SAMPLE_BASE_HZ[instrument], ctx.currentTime + 0.02);
+      return triggerInstrumentNote(ctx, instrument, SAMPLE_BASE_HZ[instrument], ctx.currentTime + 0.02);
     },
     {
+      sampleId: options?.sampleId ?? `${instrument}:${layer}`,
       modernBeat: options?.modernBeat,
       bpm: options?.bpm,
       maxDurationMs: options?.maxDurationMs ?? (layer === 'solo' ? 20000 : undefined),

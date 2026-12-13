@@ -27,6 +27,7 @@
     getAudioContext,
     playAssetOrSynth,
     playInstrumentPhrase,
+    sampleCoordinator,
     triggerInstrumentNote
   } from '$lib/audio/synth';
   import { recordInstrumentInteraction, recordRegionVisit } from '$lib/stores/passport';
@@ -124,11 +125,16 @@
 
   function triggerHotspot(hsId: string, freqHz: number) {
     activeHotspotId = hsId;
+    const session = sampleCoordinator.beginSession(`hotspot:${inspectId}:${hsId}`);
     const ctx = getAudioContext();
     if (ctx) {
-      triggerInstrumentNote(ctx, inspectId, freqHz, ctx.currentTime + 0.01, {
+      const handle = triggerInstrumentNote(ctx, inspectId, freqHz, ctx.currentTime + 0.01, {
         bendSemitones: inspectId === 'dan-bau' ? 1.8 : 0
       });
+      session.attachHandle(handle);
+      session.markPlaying();
+    } else {
+      session.fail();
     }
     recordInstrumentInteraction(inspectId);
   }
@@ -140,7 +146,12 @@
         : layer === 'technique'
           ? inspectSlot.audioLayers.techniqueUrl
           : inspectSlot.audioLayers.soloUrl;
-    const mode = await playAssetOrSynth(url, () => playInstrumentPhrase(inspectId, { layer }));
+    const mode = await playAssetOrSynth(
+      url,
+      () => playInstrumentPhrase(inspectId, { layer }),
+      { sampleId: `${inspectId}:${layer}` }
+    );
+    if (mode === 'cancelled') return;
     layerStatus =
       mode === 'asset'
         ? $locale === 'vi'
